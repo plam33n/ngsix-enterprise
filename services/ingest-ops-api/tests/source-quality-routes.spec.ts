@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
 
+import { SourceAttributedRawEnvelope } from "../../../packages/ingest-contracts/src/source-envelope";
+import {
+  normalizeEnvelope,
+  NormalizationError,
+} from "../../ingest-normalizer/src/normalizer";
 import {
   SourceQualityMonitor,
   SourceQualityThresholds,
@@ -40,37 +45,67 @@ describe("source quality routes", () => {
     });
   });
 
-  it("returns source snapshot and most recent auto-pause alert payload", () => {
+  it("returns source snapshot and most recent auto-pause alert payload", async () => {
     const monitor = createMonitor({
       minimumEvents: 5,
       minimumSuccessRate: 0.8,
     });
     const routes = registerSourceQualityRoutes({ monitor });
 
-    for (let index = 0; index < 3; index += 1) {
-      monitor.recordOutcome({
-        tenantId: "tenant-1",
-        sourceType: "cloud_audit",
-        sourceId: "cloudtrail-main",
-        success: true,
-      });
-    }
-    for (let index = 0; index < 2; index += 1) {
-      monitor.recordOutcome({
-        tenantId: "tenant-1",
-        sourceType: "cloud_audit",
-        sourceId: "cloudtrail-main",
-        success: false,
-        failureCategory: "schema",
-      });
-    }
-    monitor.recordOutcome({
+    const envelopeBase: SourceAttributedRawEnvelope = {
       tenantId: "tenant-1",
       sourceType: "cloud_audit",
       sourceId: "cloudtrail-main",
-      success: false,
-      failureCategory: "transport",
-    });
+      receivedAt: "2026-02-26T23:39:00.000Z",
+      rawPayload: { eventId: "evt-base" },
+      parserVersionHint: "1.2.0",
+    };
+
+    const outcomes = [
+      { eventId: "evt-ok-1", mode: "success" },
+      { eventId: "evt-ok-2", mode: "success" },
+      { eventId: "evt-ok-3", mode: "success" },
+      { eventId: "evt-schema-1", mode: "schema" },
+      { eventId: "evt-transport-1", mode: "transport" },
+      { eventId: "evt-transport-2", mode: "transport" },
+    ] as const;
+
+    for (const outcome of outcomes) {
+      await normalizeEnvelope({
+        envelope: {
+          ...envelopeBase,
+          rawPayload: { eventId: outcome.eventId },
+        },
+        attempt: 1,
+        sourceQualityMonitor: monitor,
+        mapToCanonical: () => {
+          if (outcome.mode === "schema") {
+            return {
+              class_uid: 1,
+              category_uid: 1,
+              type_uid: 1001,
+              time: envelopeBase.receivedAt,
+              metadata: {},
+            };
+          }
+          if (outcome.mode === "transport") {
+            const error = new Error("transport timeout") as NormalizationError;
+            error.reasonCode = "INGEST_TRANSPORT_TIMEOUT";
+            throw error;
+          }
+          return {
+            class_uid: 1,
+            category_uid: 1,
+            type_uid: 1001,
+            time: envelopeBase.receivedAt,
+            metadata: {
+              version: "1.7.0",
+            },
+          };
+        },
+        now: () => "2026-02-26T23:40:00.000Z",
+      });
+    }
 
     const response = routes.getSourceQuality({
       tenantId: "tenant-1",
@@ -91,8 +126,8 @@ describe("source quality routes", () => {
           failedEvents: 3,
           autoPause: true,
           failureMix: {
-            schema: 2,
-            transport: 1,
+            schema: 1,
+            transport: 2,
           },
         },
         alert: {
@@ -106,7 +141,8 @@ describe("source quality routes", () => {
           autoPause: true,
           windowMinutes: 10,
           failureMix: {
-            schema: 2,
+            schema: 1,
+            transport: 1,
           },
           triggeredAt: "2026-02-26T23:40:00.000Z",
         },

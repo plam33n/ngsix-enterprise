@@ -5,7 +5,9 @@ import {
   INGEST_SOURCE_TYPES,
   IngestSourceType,
 } from "../../../packages/ingest-contracts/src/source-types";
-import { normalizeEnvelope } from "../../ingest-normalizer/src/normalizer";
+import { normalizeEnvelope, NormalizationError } from "../../ingest-normalizer/src/normalizer";
+import { SourceQualityMonitor } from "../../ingest-normalizer/src/source-quality-monitor";
+import { registerSourceQualityRoutes } from "../../ingest-ops-api/src/routes/source-quality";
 import { registerIngestRoutes } from "../src/routes/ingest";
 import { InMemorySourceOnboardingStore } from "../src/source-onboarding-store";
 
@@ -219,5 +221,117 @@ describe("ingestion foundation integration", () => {
         },
       });
     }
+  });
+
+  it("surfaces source-level auto-pause alert via operator route when normalization quality degrades", async () => {
+    const sourceQualityMonitor = new SourceQualityMonitor(
+      {
+        minimumSuccessRate: 0.95,
+        rollingWindowMinutes: 10,
+        minimumEvents: 5,
+      },
+      () => new Date("2026-02-26T22:21:00.000Z"),
+    );
+    const sourceQualityRoutes = registerSourceQualityRoutes({
+      monitor: sourceQualityMonitor,
+    });
+    const routes = registerIngestRoutes({
+      resolveTenantState: () => "active",
+      sourceOnboardingStore: createEnabledSourceStore(),
+      now: () => "2026-02-26T22:20:00.000Z",
+    });
+
+    const inputs = [
+      { eventId: "evt-ok-1", mode: "success" },
+      { eventId: "evt-ok-2", mode: "success" },
+      { eventId: "evt-ok-3", mode: "success" },
+      { eventId: "evt-schema-1", mode: "schema" },
+      { eventId: "evt-transport-1", mode: "transport" },
+    ] as const;
+
+    for (const input of inputs) {
+      const ingestResponse = await routes.acceptIngest(
+        {
+          tenantId: "tenant-1",
+          sourceType: "cloud_audit",
+          sourceId: "sensor-001",
+          payload: {
+            eventId: input.eventId,
+          },
+          parserVersionHint: "1.2.0",
+        },
+        async (envelope) =>
+          normalizeEnvelope({
+            envelope,
+            attempt: 1,
+            sourceQualityMonitor,
+            mapToCanonical: () => {
+              if (input.mode === "schema") {
+                return {
+                  class_uid: 4001,
+                  category_uid: 4,
+                  type_uid: 400101,
+                  time: envelope.receivedAt,
+                  metadata: {},
+                };
+              }
+              if (input.mode === "transport") {
+                const error = new Error("transport timeout") as NormalizationError;
+                error.reasonCode = "INGEST_TRANSPORT_TIMEOUT";
+                throw error;
+              }
+              return toCanonicalEvent(envelope);
+            },
+            now: () => "2026-02-26T22:20:01.000Z",
+          }),
+      );
+
+      expect(ingestResponse).toMatchObject({
+        ok: true,
+        status: 202,
+      });
+    }
+
+    const response = sourceQualityRoutes.getSourceQuality({
+      tenantId: "tenant-1",
+      sourceType: "cloud_audit",
+      sourceId: "sensor-001",
+    });
+
+    expect(response).toMatchObject({
+      ok: true,
+      status: 200,
+      data: {
+        snapshot: {
+          tenantId: "tenant-1",
+          sourceType: "cloud_audit",
+          sourceId: "sensor-001",
+          totalEvents: 5,
+          successfulEvents: 3,
+          failedEvents: 2,
+          autoPause: true,
+          failureMix: {
+            schema: 1,
+            transport: 1,
+          },
+        },
+        alert: {
+          tenantId: "tenant-1",
+          sourceType: "cloud_audit",
+          sourceId: "sensor-001",
+          thresholdBreached: 0.95,
+          observedSuccessRate: 0.6,
+          totalEvents: 5,
+          failedEvents: 2,
+          autoPause: true,
+          windowMinutes: 10,
+          failureMix: {
+            schema: 1,
+            transport: 1,
+          },
+          triggeredAt: "2026-02-26T22:21:00.000Z",
+        },
+      },
+    });
   });
 });
