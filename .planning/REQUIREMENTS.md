@@ -1,0 +1,126 @@
+# Requirements: Enterprise SIEM Platform
+
+**Defined:** 2026-02-26
+**Core Value:** Ingest and normalize high-volume raw security events reliably so analysts can search everything and operate effective rules/alerts on top.
+
+## v1 Requirements
+
+### Tenant & Access
+
+- [ ] **TEN-01**: Security admin can create and manage multiple customer tenants in a shared deployment.
+- [ ] **TEN-02**: Security admin can assign role-based permissions to users per tenant.
+- [ ] **TEN-03**: Analyst can only view data for authorized tenants, enforced at query time.
+- [ ] **TEN-04**: Auditor can review access and configuration changes with immutable audit logs.
+
+### Ingestion & Normalization
+
+- [ ] **ING-01**: Security admin can ingest raw log events from priority sources (syslog/Windows/cloud audit) with source attribution.
+- [ ] **ING-02**: Security admin can ingest EDR and cloud security events into the same pipeline.
+- [ ] **ING-03**: Platform can transform raw events into normalized mapped events with required canonical fields.
+- [ ] **ING-04**: Platform can route invalid or failed events to a dead-letter path with reason codes.
+- [ ] **ING-05**: Security admin can replay failed ingestion data after parser or mapping fixes.
+
+### Search & Investigation
+
+- [ ] **SRCH-01**: Analyst can search normalized events within authorized tenant scope.
+- [ ] **SRCH-02**: Analyst can pivot investigation by key entities (user, host, IP, process, rule, case).
+- [ ] **SRCH-03**: Analyst can query hot (7d), warm (30d), and cold (90d) retention tiers with configurable policies.
+- [ ] **SRCH-04**: User can save personalized searches and views for later reuse.
+- [ ] **SRCH-05**: Role-based dashboards are available for analyst, lead, and manager personas.
+
+### Detection & Correlation
+
+- [ ] **DET-01**: Detection engineer can create, edit, enable, and disable correlation rules.
+- [ ] **DET-02**: Platform can execute event-time correlation across normalized events and handle out-of-order events.
+- [ ] **DET-03**: Platform can apply deduplication and suppression to reduce duplicate alerts.
+- [ ] **DET-04**: Detection engineer can manage versioned detection content/rule packs.
+- [ ] **DET-05**: Alert includes explainable correlation context and linked evidence.
+
+### Alert Triage & Cases
+
+- [ ] **CASE-01**: Analyst can view a prioritized alert queue with ownership and status.
+- [ ] **CASE-02**: Analyst can convert alerts into cases and maintain investigation timeline evidence.
+- [ ] **CASE-03**: Analyst can assign cases, add notes, and track status transitions.
+- [ ] **CASE-04**: Team lead can escalate cases across support tiers.
+
+### AI Investigation Assist
+
+- [ ] **AI-01**: Analyst can generate AI-assisted incident summary grounded in case evidence.
+- [ ] **AI-02**: Analyst can receive AI next-step suggestions linked to supporting events/artifacts.
+- [ ] **AI-03**: Platform can show evidence references used by AI outputs.
+
+### Reliability & Compliance
+
+- [ ] **OPS-01**: Operator can monitor ingestion completeness and pipeline loss by tenant/source.
+- [ ] **OPS-02**: Operator can monitor alerting/correlation latency SLOs at target load.
+- [ ] **OPS-03**: Platform can retain and export audit-relevant records aligned to ISO 27001 controls.
+
+## v2 Requirements
+
+### Automation & Integrations
+
+- **AUTO-01**: Analyst can run SOAR/playbook automations from alerts and cases.
+- **AUTO-02**: Platform can synchronize incidents with external ticketing systems (Jira/ServiceNow).
+
+### Scale Expansion
+
+- **SCAL-01**: Operator can deploy and manage multi-cluster architecture.
+- **SCAL-02**: Operator can move selected tenants to dedicated data-plane clusters.
+
+### Advanced Detection Ops
+
+- **DOPS-01**: Detection engineer can backtest rule packs on historical datasets before promotion.
+- **DOPS-02**: Platform can provide detection performance/quality scorecards by tenant.
+
+## Out of Scope
+
+| Feature | Reason |
+|---------|--------|
+| Full SOAR/playbooks | Deferred to keep v1 focused on SIEM core reliability and analyst workflow |
+| Multi-cluster deployment | Deferred until monocluster 50k EPS target is validated |
+| Dedicated per-tenant clusters | Deferred until premium isolation demand and operational maturity are proven |
+| External ticketing integrations | Deferred until core alert/case workflows are stable |
+| Native deep packet/NDR stack | Not required for initial SIEM scope; integrate with external NDR sources later |
+
+## Traceability
+
+| Requirement | Phase | Status |
+|-------------|-------|--------|
+| TEN-01 | TBD | Pending |
+| TEN-02 | TBD | Pending |
+| TEN-03 | TBD | Pending |
+| TEN-04 | TBD | Pending |
+| ING-01 | TBD | Pending |
+| ING-02 | TBD | Pending |
+| ING-03 | TBD | Pending |
+| ING-04 | TBD | Pending |
+| ING-05 | TBD | Pending |
+| SRCH-01 | TBD | Pending |
+| SRCH-02 | TBD | Pending |
+| SRCH-03 | TBD | Pending |
+| SRCH-04 | TBD | Pending |
+| SRCH-05 | TBD | Pending |
+| DET-01 | TBD | Pending |
+| DET-02 | TBD | Pending |
+| DET-03 | TBD | Pending |
+| DET-04 | TBD | Pending |
+| DET-05 | TBD | Pending |
+| CASE-01 | TBD | Pending |
+| CASE-02 | TBD | Pending |
+| CASE-03 | TBD | Pending |
+| CASE-04 | TBD | Pending |
+| AI-01 | TBD | Pending |
+| AI-02 | TBD | Pending |
+| AI-03 | TBD | Pending |
+| OPS-01 | TBD | Pending |
+| OPS-02 | TBD | Pending |
+| OPS-03 | TBD | Pending |
+
+**Coverage:**
+- v1 requirements: 29 total
+- Mapped to phases: 0
+- Unmapped: 29 ⚠️
+
+---
+*Requirements defined: 2026-02-26*
+*Last updated: 2026-02-26 after initial definition*
