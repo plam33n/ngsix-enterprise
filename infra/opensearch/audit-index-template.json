@@ -1,0 +1,60 @@
+{
+  "index_patterns": ["audit-events*"],
+  "priority": 250,
+  "template": {
+    "settings": {
+      "index": {
+        "append_only": {
+          "enabled": true
+        },
+        "number_of_shards": "1",
+        "number_of_replicas": "1",
+        "plugins": {
+          "index_state_management": {
+            "policy_id": "audit-events-retention"
+          }
+        }
+      }
+    },
+    "mappings": {
+      "dynamic": "strict",
+      "properties": {
+        "eventId": { "type": "keyword" },
+        "version": { "type": "integer" },
+        "category": { "type": "keyword" },
+        "action": { "type": "keyword" },
+        "occurredAt": { "type": "date" },
+        "actor": {
+          "properties": {
+            "userId": { "type": "keyword" },
+            "role": { "type": "keyword" },
+            "tenantId": { "type": "keyword" },
+            "ipAddress": { "type": "ip" },
+            "userAgent": { "type": "keyword", "ignore_above": 1024 }
+          }
+        },
+        "scope": {
+          "properties": {
+            "tenantId": { "type": "keyword" },
+            "resourceType": { "type": "keyword" },
+            "resourceId": { "type": "keyword" },
+            "platformWide": { "type": "boolean" }
+          }
+        },
+        "evidence": {
+          "properties": {
+            "requestId": { "type": "keyword" },
+            "correlationId": { "type": "keyword" },
+            "reason": { "type": "keyword", "ignore_above": 1024 },
+            "before": { "type": "object", "enabled": false },
+            "after": { "type": "object", "enabled": false }
+          }
+        }
+      }
+    }
+  },
+  "_meta": {
+    "description": "Immutable audit trail for authentication and tenant/user/role/rule configuration changes",
+    "retention_days": 365
+  }
+}
