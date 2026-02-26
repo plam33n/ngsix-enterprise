@@ -5,6 +5,8 @@ import {
   QueryTenantMembership,
   resolveActiveTenantContext,
 } from "../src/tenant-context";
+import { handleSearchRequest } from "../src/routes/search";
+import { applyTenantScope, TenantScopeViolationError } from "../src/search/query-scope";
 
 function memberships(): QueryTenantMembership[] {
   return [
@@ -58,5 +60,88 @@ describe("active tenant resolution", () => {
         requestedTenantId: "tenant-legacy",
       }),
     ).toThrow(/archived/);
+  });
+});
+
+describe("tenant filter enforcement", () => {
+  it("injects a mandatory server-side tenant filter into each query", () => {
+    const scoped = applyTenantScope(
+      {
+        query: {
+          bool: {
+            must: [{ match: { message: "failed login" } }],
+          },
+        },
+      },
+      "tenant-alpha",
+    );
+
+    expect(scoped.query).toEqual({
+      bool: {
+        must: [{ match: { message: "failed login" } }],
+        filter: [{ term: { tenant_id: "tenant-alpha" } }],
+      },
+    });
+  });
+
+  it("rejects crafted payloads that include multiple tenant IDs", () => {
+    expect(() =>
+      applyTenantScope(
+        {
+          query: {
+            bool: {
+              filter: [{ terms: { tenant_id: ["tenant-alpha", "tenant-bravo"] } }],
+            },
+          },
+        },
+        "tenant-alpha",
+      ),
+    ).toThrow(TenantScopeViolationError);
+  });
+
+  it("rejects wildcard tenant selectors from crafted payloads", () => {
+    expect(() =>
+      applyTenantScope(
+        {
+          query: {
+            bool: {
+              filter: [{ wildcard: { tenant_id: "tenant-*" } }],
+            },
+          },
+        },
+        "tenant-alpha",
+      ),
+    ).toThrow(/wildcard/);
+  });
+
+  it("routes search execution through server-applied tenant scope", async () => {
+    const backendCalls: Array<{ tenantId: string; body: unknown }> = [];
+    const result = await handleSearchRequest(
+      {
+        memberships: memberships(),
+        requestedTenantId: "tenant-alpha",
+        body: {
+          query: {
+            match_all: {},
+          },
+        },
+      },
+      async (request) => {
+        backendCalls.push(request);
+        return { total: 2 };
+      },
+    );
+
+    expect(result.activeTenantId).toBe("tenant-alpha");
+    expect(backendCalls).toHaveLength(1);
+    expect(backendCalls[0]?.tenantId).toBe("tenant-alpha");
+    expect(backendCalls[0]?.body).toEqual({
+      query: {
+        bool: {
+          must: [{ match_all: {} }],
+          filter: [{ term: { tenant_id: "tenant-alpha" } }],
+        },
+      },
+    });
   });
 });
