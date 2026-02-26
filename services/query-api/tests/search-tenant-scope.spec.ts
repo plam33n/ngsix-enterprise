@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import {
   ActiveTenantContextError,
@@ -43,6 +43,20 @@ describe("active tenant resolution", () => {
       role: "auditor",
       source: "last_used",
     });
+  });
+
+  it("rejects missing tenant context when no active tenant is provided", () => {
+    expect(() =>
+      resolveActiveTenantContext({
+        memberships: memberships(),
+        requestedTenantId: null,
+        lastUsedTenantId: null,
+      }),
+    ).toThrowError(
+      expect.objectContaining({
+        code: "TENANT_CONTEXT_REQUIRED",
+      }),
+    );
   });
 
   it("rejects unauthorized tenant selection attempts", () => {
@@ -132,6 +146,11 @@ describe("tenant filter enforcement", () => {
       },
     );
 
+    expect(result.ok).toBe(true);
+    if (!result.ok) {
+      throw new Error(`expected successful result, got ${result.status}`);
+    }
+
     expect(result.activeTenantId).toBe("tenant-alpha");
     expect(backendCalls).toHaveLength(1);
     expect(backendCalls[0]?.tenantId).toBe("tenant-alpha");
@@ -143,5 +162,32 @@ describe("tenant filter enforcement", () => {
         },
       },
     });
+  });
+
+  it("returns tenant-context error and skips backend query when active tenant is missing", async () => {
+    const executeSearch = vi.fn().mockResolvedValue({ total: 1 });
+    const result = await handleSearchRequest(
+      {
+        memberships: memberships(),
+        requestedTenantId: null,
+        lastUsedTenantId: null,
+        body: {
+          query: {
+            match_all: {},
+          },
+        },
+      },
+      executeSearch,
+    );
+
+    expect(result).toEqual({
+      ok: false,
+      status: 400,
+      error: {
+        code: "TenantContextRequired",
+        message: "active tenant context is required for search queries",
+      },
+    });
+    expect(executeSearch).not.toHaveBeenCalled();
   });
 });
