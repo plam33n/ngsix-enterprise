@@ -3,12 +3,12 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: in_progress
-last_updated: "2026-02-26T20:23:01Z"
+last_updated: "2026-02-26T20:31:40.398Z"
 progress:
   total_phases: 6
   completed_phases: 0
   total_plans: 3
-  completed_plans: 1
+  completed_plans: 2
 ---
 
 # Project State
@@ -23,30 +23,31 @@ See: .planning/PROJECT.md (updated 2026-02-26)
 ## Current Position
 
 Phase: 1 of 6 (Tenant & Access Foundation)
-Plan: 1 of 3 in current phase
+Plan: 2 of 3 in current phase
 Status: In progress
-Last activity: 2026-02-26 - Completed 01-01-PLAN.md (tenant lifecycle and membership foundations)
+Last activity: 2026-02-26 - Completed 01-03-PLAN.md (immutable audit logging and scoped exports)
 
-Progress: [███░░░░░░░] 33%
+Progress: [███████░░░] 67%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 1
-- Average duration: 4 min
+- Total plans completed: 2
+- Average duration: 3.5 min
 - Total execution time: 0.1 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
-| 1 | 1 | 4 min | 4 min |
+| 1 | 2 | 7 min | 3.5 min |
 
 **Recent Trend:**
-- Last 5 plans: 4 min
-- Trend: Stable
+- Last 5 plans: 4 min, 3 min
+- Trend: Improving
 
 *Updated after each plan completion*
+| Phase 01 P03 | 3 min | 3 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -60,6 +61,9 @@ Recent decisions affecting current work:
 - Phase 1 Plan 01: Block tenant write operations unless tenant state is `active`
 - Phase 1 Plan 01: Enforce fixed built-in roles only and deny custom role creation in v1
 - Phase 1 Plan 01: Invalidate cached entitlements immediately on membership updates
+- [Phase 01]: Used deterministic hash IDs for audit events to keep event lineage reproducible. — Deterministic IDs make audit event lineage traceable across append-only writes and exports.
+- [Phase 01]: Enforced strict tenant-scope defaults for tenant_admin and auditor exports. — Tenant-scoped roles must not access cross-tenant/platform exports to preserve isolation guarantees.
+- [Phase 01]: Limited platform-wide export view to platform-scoped records rather than all tenant records. — Platform-wide exports should represent platform-scope audit changes without bypassing tenant ownership boundaries.
 
 ### Pending Todos
 
@@ -72,5 +76,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-26 20:23 UTC
-Stopped at: Completed 01-01-PLAN.md
+Stopped at: Completed 01-03-PLAN.md
 Resume file: .planning/phases/01-tenant-access-foundation/01-02-PLAN.md
