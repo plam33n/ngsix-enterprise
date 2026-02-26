@@ -1,5 +1,9 @@
 import { IngestErrorCategory } from "../../../packages/ingest-contracts/src/ingest-error-codes";
-import { ReplayJobStore, ReplayJobStatusTransitionError } from "./replay-job-store";
+import {
+  ReplayJobNotFoundError,
+  ReplayJobStatusTransitionError,
+  ReplayJobStore,
+} from "./replay-job-store";
 import { ReplayJob, ReplayScope } from "./replay-job";
 import { ReplayDedupeStore, shouldReplayEvent } from "./replay-dedupe";
 
@@ -254,7 +258,7 @@ export function createReplayOrchestrator(
     async resumeReplay(jobId: string): Promise<ReplayJob> {
       const job = dependencies.jobStore.getJob(jobId);
       if (!job) {
-        throw new Error(`replay job ${jobId} was not found`);
+        throw new ReplayJobNotFoundError(jobId);
       }
       if (job.status !== "paused") {
         throw new ReplayJobStateError(jobId, "paused", job.status);
@@ -270,11 +274,9 @@ export function createReplayOrchestrator(
     getReplayStatus(jobId: string): ReplayJob {
       const job = dependencies.jobStore.getJob(jobId);
       if (!job) {
-        throw new Error(`replay job ${jobId} was not found`);
+        throw new ReplayJobNotFoundError(jobId);
       }
       return job;
     },
   };
 }
-
-export { ReplayJobStatusTransitionError };
