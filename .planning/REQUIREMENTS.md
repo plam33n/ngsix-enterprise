@@ -86,41 +86,41 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| TEN-01 | TBD | Pending |
-| TEN-02 | TBD | Pending |
-| TEN-03 | TBD | Pending |
-| TEN-04 | TBD | Pending |
-| ING-01 | TBD | Pending |
-| ING-02 | TBD | Pending |
-| ING-03 | TBD | Pending |
-| ING-04 | TBD | Pending |
-| ING-05 | TBD | Pending |
-| SRCH-01 | TBD | Pending |
-| SRCH-02 | TBD | Pending |
-| SRCH-03 | TBD | Pending |
-| SRCH-04 | TBD | Pending |
-| SRCH-05 | TBD | Pending |
-| DET-01 | TBD | Pending |
-| DET-02 | TBD | Pending |
-| DET-03 | TBD | Pending |
-| DET-04 | TBD | Pending |
-| DET-05 | TBD | Pending |
-| CASE-01 | TBD | Pending |
-| CASE-02 | TBD | Pending |
-| CASE-03 | TBD | Pending |
-| CASE-04 | TBD | Pending |
-| AI-01 | TBD | Pending |
-| AI-02 | TBD | Pending |
-| AI-03 | TBD | Pending |
-| OPS-01 | TBD | Pending |
-| OPS-02 | TBD | Pending |
-| OPS-03 | TBD | Pending |
+| TEN-01 | Phase 1: Tenant & Access Foundation | Pending |
+| TEN-02 | Phase 1: Tenant & Access Foundation | Pending |
+| TEN-03 | Phase 1: Tenant & Access Foundation | Pending |
+| TEN-04 | Phase 1: Tenant & Access Foundation | Pending |
+| ING-01 | Phase 2: Ingestion & Normalization Foundation | Pending |
+| ING-02 | Phase 2: Ingestion & Normalization Foundation | Pending |
+| ING-03 | Phase 2: Ingestion & Normalization Foundation | Pending |
+| ING-04 | Phase 2: Ingestion & Normalization Foundation | Pending |
+| ING-05 | Phase 2: Ingestion & Normalization Foundation | Pending |
+| SRCH-01 | Phase 3: Search & Investigation Experience | Pending |
+| SRCH-02 | Phase 3: Search & Investigation Experience | Pending |
+| SRCH-03 | Phase 3: Search & Investigation Experience | Pending |
+| SRCH-04 | Phase 3: Search & Investigation Experience | Pending |
+| SRCH-05 | Phase 3: Search & Investigation Experience | Pending |
+| DET-01 | Phase 4: Detection & Correlation Engine | Pending |
+| DET-02 | Phase 4: Detection & Correlation Engine | Pending |
+| DET-03 | Phase 4: Detection & Correlation Engine | Pending |
+| DET-04 | Phase 4: Detection & Correlation Engine | Pending |
+| DET-05 | Phase 4: Detection & Correlation Engine | Pending |
+| CASE-01 | Phase 5: Alert Triage, Case Workflow & AI Assist | Pending |
+| CASE-02 | Phase 5: Alert Triage, Case Workflow & AI Assist | Pending |
+| CASE-03 | Phase 5: Alert Triage, Case Workflow & AI Assist | Pending |
+| CASE-04 | Phase 5: Alert Triage, Case Workflow & AI Assist | Pending |
+| AI-01 | Phase 5: Alert Triage, Case Workflow & AI Assist | Pending |
+| AI-02 | Phase 5: Alert Triage, Case Workflow & AI Assist | Pending |
+| AI-03 | Phase 5: Alert Triage, Case Workflow & AI Assist | Pending |
+| OPS-01 | Phase 6: Reliability & Compliance Hardening | Pending |
+| OPS-02 | Phase 6: Reliability & Compliance Hardening | Pending |
+| OPS-03 | Phase 6: Reliability & Compliance Hardening | Pending |
 
 **Coverage:**
 - v1 requirements: 29 total
-- Mapped to phases: 0
-- Unmapped: 29 ⚠️
+- Mapped to phases: 29
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-02-26*
-*Last updated: 2026-02-26 after initial definition*
+*Last updated: 2026-02-26 after roadmap traceability mapping*

@@ -1,0 +1,126 @@
+# Roadmap: Enterprise SIEM Platform
+
+## Overview
+
+Build a self-hosted, multi-tenant MSSP SIEM in vertical phases: secure tenant foundation, reliable ingest/normalize pipeline, tenant-safe search workflows, correlation-driven detections, analyst case workflows with bounded AI assist, then reliability/compliance hardening.
+
+## Phases
+
+**Phase Numbering:**
+- Integer phases (1, 2, 3): Planned milestone work
+- Decimal phases (2.1, 2.2): Urgent insertions (marked with INSERTED)
+
+Decimal phases appear between their surrounding integers in numeric order.
+
+- [ ] **Phase 1: Tenant & Access Foundation** - Establish tenant model, RBAC, isolation enforcement, and audit baseline.
+- [ ] **Phase 2: Ingestion & Normalization Foundation** - Build replayable ingest spine and canonical event mapping.
+- [ ] **Phase 3: Search & Investigation Experience** - Deliver tenant-safe search, pivots, and personalized investigation UX.
+- [ ] **Phase 4: Detection & Correlation Engine** - Enable event-time correlation, dedupe/suppression, and explainable alerts.
+- [ ] **Phase 5: Alert Triage, Case Workflow & AI Assist** - Operationalize alert queue, case lifecycle, and grounded AI guidance.
+- [ ] **Phase 6: Reliability & Compliance Hardening** - Validate SLOs, loss visibility, and ISO 27001-aligned evidence posture.
+
+## Phase Details
+
+### Phase 1: Tenant & Access Foundation
+**Goal**: Users operate in strictly isolated tenant boundaries with role-based access and auditable changes.
+**Depends on**: Nothing (first phase)
+**Requirements**: TEN-01, TEN-02, TEN-03, TEN-04
+**Success Criteria** (what must be TRUE):
+  1. Security admin creates multiple customer tenants in one shared deployment and sees each tenant as a separately manageable boundary.
+  2. Security admin assigns tenant-scoped roles to users and those users immediately receive role-appropriate access.
+  3. Analyst attempts cross-tenant queries and only receives authorized-tenant data at query time.
+  4. Auditor reviews immutable logs for access/config changes and can export the audit record set.
+**Plans**: TBD
+
+Plans:
+- [ ] 01-01: Tenant model, RBAC model, and policy enforcement baseline
+
+### Phase 2: Ingestion & Normalization Foundation
+**Goal**: Raw security telemetry is ingested, normalized, recoverable, and measurable.
+**Depends on**: Phase 1
+**Requirements**: ING-01, ING-02, ING-03, ING-04, ING-05
+**Success Criteria** (what must be TRUE):
+  1. Security admin ingests priority raw logs (syslog, Windows, cloud audit) and sees source attribution per event.
+  2. Security admin ingests EDR and cloud security events through the same pipeline without source collisions.
+  3. Analyst queries ingested records and finds canonical normalized fields present on required mapped events.
+  4. Operator sees invalid/failed events routed to dead-letter flow with explicit reason codes.
+  5. Security admin replays previously failed ingestion after parser/mapping fix and observes successful recovery.
+**Plans**: TBD
+
+Plans:
+- [ ] 02-01: Ingest gateway, topic strategy, normalization contracts, and DLQ/replay
+
+### Phase 3: Search & Investigation Experience
+**Goal**: Analysts can quickly investigate normalized data with tenant-safe search and personalized workflows.
+**Depends on**: Phase 2
+**Requirements**: SRCH-01, SRCH-02, SRCH-03, SRCH-04, SRCH-05
+**Success Criteria** (what must be TRUE):
+  1. Analyst runs event search and only sees normalized events within authorized tenant scope.
+  2. Analyst pivots investigation by user, host, IP, process, rule, and case from search context.
+  3. Analyst executes queries against hot (7d), warm (30d), and cold (90d) tiers according to configured retention policy.
+  4. User saves personalized searches/views and reopens them with the same filters and layout.
+  5. Analyst, lead, and manager each see role-based dashboards aligned to persona responsibilities.
+**Plans**: TBD
+
+Plans:
+- [ ] 03-01: Query APIs, retention tier behavior, and personalized frontend views
+
+### Phase 4: Detection & Correlation Engine
+**Goal**: Detection engineers manage correlation content and analysts receive explainable high-signal alerts.
+**Depends on**: Phase 3
+**Requirements**: DET-01, DET-02, DET-03, DET-04, DET-05
+**Success Criteria** (what must be TRUE):
+  1. Detection engineer creates, edits, enables, and disables correlation rules with persisted rule state changes.
+  2. Platform executes event-time correlation on normalized events and still matches valid late/out-of-order sequences.
+  3. Alert stream shows deduplication/suppression behavior reducing duplicate alerts for repeated trigger patterns.
+  4. Detection engineer manages versioned rule packs and can select active content versions.
+  5. Analyst opens an alert and sees explainable correlation context plus linked evidence artifacts.
+**Plans**: TBD
+
+Plans:
+- [ ] 04-01: Correlator runtime, rule lifecycle, and alert evidence contracts
+
+### Phase 5: Alert Triage, Case Workflow & AI Assist
+**Goal**: Analysts triage alerts end-to-end through case workflows with bounded AI acceleration.
+**Depends on**: Phase 4
+**Requirements**: CASE-01, CASE-02, CASE-03, CASE-04, AI-01, AI-02, AI-03
+**Success Criteria** (what must be TRUE):
+  1. Analyst works from a prioritized alert queue showing ownership and status.
+  2. Analyst converts alerts into cases and timeline evidence is retained through investigation lifecycle.
+  3. Analyst assigns cases, adds notes, and transitions status; team lead can escalate across support tiers.
+  4. Analyst requests AI incident summary and receives a grounded summary tied to case evidence.
+  5. Analyst receives AI next-step suggestions where each suggestion references supporting events/artifacts.
+**Plans**: TBD
+
+Plans:
+- [ ] 05-01: Alert queue, case model, escalation flow, and evidence-grounded AI assist
+
+### Phase 6: Reliability & Compliance Hardening
+**Goal**: Platform behavior is measurable and auditable under target load and compliance expectations.
+**Depends on**: Phase 5
+**Requirements**: OPS-01, OPS-02, OPS-03
+**Success Criteria** (what must be TRUE):
+  1. Operator monitors ingestion completeness and loss by tenant/source with actionable gap visibility.
+  2. Operator monitors correlation/alert latency against SLO targets at intended load.
+  3. Auditor/operator exports audit-relevant records aligned to ISO 27001 control evidence needs.
+**Plans**: TBD
+
+Plans:
+- [ ] 06-01: SLO instrumentation, load validation, and ISO evidence export pathways
+
+## Progress
+
+**Execution Order:**
+Phases execute in numeric order: 1 -> 1.1 -> 1.2 -> 2 -> 2.1 -> 3
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 1. Tenant & Access Foundation | 0/1 | Not started | - |
+| 2. Ingestion & Normalization Foundation | 0/1 | Not started | - |
+| 3. Search & Investigation Experience | 0/1 | Not started | - |
+| 4. Detection & Correlation Engine | 0/1 | Not started | - |
+| 5. Alert Triage, Case Workflow & AI Assist | 0/1 | Not started | - |
+| 6. Reliability & Compliance Hardening | 0/1 | Not started | - |
+
+---
+*Last updated: 2026-02-26 after roadmap creation*
