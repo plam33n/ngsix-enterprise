@@ -12,6 +12,7 @@
       "dynamic": "strict",
       "properties": {
         "tenantId": { "type": "keyword" },
+        "tenant_id": { "type": "alias", "path": "tenantId" },
         "sourceType": { "type": "keyword" },
         "sourceId": { "type": "keyword" },
         "receivedAt": { "type": "date" },

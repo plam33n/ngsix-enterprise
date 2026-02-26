@@ -12,6 +12,7 @@ export class TenantScopeViolationError extends Error {
   }
 }
 
+const CANONICAL_TENANT_FIELD = "tenantId";
 const TENANT_FIELD_KEYS = new Set(["tenant_id", "tenantId", "tenant_ids", "tenantIds"]);
 
 function isObjectRecord(value: unknown): value is Record<string, unknown> {
@@ -109,7 +110,7 @@ function ensureBoolQuery(
   query: Record<string, unknown> | undefined,
   activeTenantId: string,
 ): Record<string, unknown> {
-  const tenantFilter = { term: { tenant_id: activeTenantId } };
+  const tenantFilter = { term: { [CANONICAL_TENANT_FIELD]: activeTenantId } };
 
   if (!query) {
     return { bool: { filter: [tenantFilter] } };
