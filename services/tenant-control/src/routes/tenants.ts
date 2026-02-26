@@ -1,5 +1,6 @@
 import { CustomRoleNotSupportedError } from "../../../../packages/authz-core/src/role-matrix";
 import { TenantLifecycleState, TenantMembershipRecord, TenantRecord } from "../../../../packages/tenancy-model/src/tenant";
+import { AuditEventInput } from "../../../audit-service/src/audit-event-schema";
 import {
   ActorContext,
   AssignTenantRoleInput,
@@ -9,6 +10,10 @@ import {
   TenantNotFoundError,
 } from "../membership-service";
 import { TenantControlStorePersistenceError, TenantIdImmutableError } from "../store/postgres-tenant-control-store";
+
+export interface TenantControlAuditWriter {
+  write(input: AuditEventInput): unknown;
+}
 
 export interface TenantControlErrorPayload {
   code: string;
@@ -84,6 +89,11 @@ export interface TenantControlRoutes {
   archiveTenant(request: SetTenantStateRequest): TenantControlRouteResponse<TenantMutationResponse>;
   assignTenantRole(request: AssignTenantRoleRequest): TenantControlRouteResponse<TenantMembershipMutationResponse>;
   updateTenantRole(request: UpdateTenantRoleRequest): TenantControlRouteResponse<TenantMembershipMutationResponse>;
+}
+
+export interface TenantControlRouteDependencies {
+  auditWriter?: TenantControlAuditWriter;
+  now?: () => string;
 }
 
 function mapError(error: unknown): TenantControlErrorResponse {
@@ -164,7 +174,24 @@ function toStateResponse(tenant: TenantRecord): TenantMutationResponse {
   };
 }
 
-export function registerTenantControlRoutes(service: MembershipService): TenantControlRoutes {
+function appendTenantAuditEvent(
+  dependencies: TenantControlRouteDependencies,
+  input: Omit<AuditEventInput, "occurredAt">,
+): void {
+  if (!dependencies.auditWriter) {
+    return;
+  }
+
+  dependencies.auditWriter.write({
+    ...input,
+    occurredAt: dependencies.now?.() ?? new Date().toISOString(),
+  });
+}
+
+export function registerTenantControlRoutes(
+  service: MembershipService,
+  dependencies: TenantControlRouteDependencies = {},
+): TenantControlRoutes {
   return {
     createTenant(request) {
       try {
@@ -174,6 +201,25 @@ export function registerTenantControlRoutes(service: MembershipService): TenantC
           },
           request.actor,
         );
+        appendTenantAuditEvent(dependencies, {
+          category: "tenant_configuration",
+          action: "tenant_created",
+          actor: request.actor,
+          scope: {
+            tenantId: tenant.tenant_id,
+            resourceType: "tenant",
+            resourceId: tenant.tenant_id,
+            platformWide: false,
+          },
+          evidence: {
+            requestId: `tenant-created:${tenant.tenant_id}`,
+            reason: "tenant lifecycle mutation",
+            after: {
+              displayName: tenant.display_name,
+              state: tenant.state,
+            },
+          },
+        });
 
         return {
           status: 201,
@@ -200,6 +246,24 @@ export function registerTenantControlRoutes(service: MembershipService): TenantC
     renameTenant(request) {
       try {
         const tenant = service.renameTenant(request.tenantId, request.body.displayName, request.actor);
+        appendTenantAuditEvent(dependencies, {
+          category: "tenant_configuration",
+          action: "tenant_renamed",
+          actor: request.actor,
+          scope: {
+            tenantId: tenant.tenant_id,
+            resourceType: "tenant",
+            resourceId: tenant.tenant_id,
+            platformWide: false,
+          },
+          evidence: {
+            requestId: `tenant-renamed:${tenant.tenant_id}`,
+            reason: "tenant lifecycle mutation",
+            after: {
+              displayName: tenant.display_name,
+            },
+          },
+        });
         return {
           status: 200,
           body: toStateResponse(tenant),
@@ -216,6 +280,24 @@ export function registerTenantControlRoutes(service: MembershipService): TenantC
           "suspended" as TenantLifecycleState,
           request.actor,
         );
+        appendTenantAuditEvent(dependencies, {
+          category: "tenant_configuration",
+          action: "tenant_suspended",
+          actor: request.actor,
+          scope: {
+            tenantId: tenant.tenant_id,
+            resourceType: "tenant",
+            resourceId: tenant.tenant_id,
+            platformWide: false,
+          },
+          evidence: {
+            requestId: `tenant-suspended:${tenant.tenant_id}`,
+            reason: "tenant lifecycle mutation",
+            after: {
+              state: tenant.state,
+            },
+          },
+        });
         return {
           status: 200,
           body: toStateResponse(tenant),
@@ -232,6 +314,24 @@ export function registerTenantControlRoutes(service: MembershipService): TenantC
           "archived" as TenantLifecycleState,
           request.actor,
         );
+        appendTenantAuditEvent(dependencies, {
+          category: "tenant_configuration",
+          action: "tenant_archived",
+          actor: request.actor,
+          scope: {
+            tenantId: tenant.tenant_id,
+            resourceType: "tenant",
+            resourceId: tenant.tenant_id,
+            platformWide: false,
+          },
+          evidence: {
+            requestId: `tenant-archived:${tenant.tenant_id}`,
+            reason: "tenant lifecycle mutation",
+            after: {
+              state: tenant.state,
+            },
+          },
+        });
         return {
           status: 200,
           body: toStateResponse(tenant),
@@ -244,6 +344,25 @@ export function registerTenantControlRoutes(service: MembershipService): TenantC
     assignTenantRole(request) {
       try {
         const membership = service.assignTenantRole(toAssignInput(request), request.actor);
+        appendTenantAuditEvent(dependencies, {
+          category: "role_configuration",
+          action: "tenant_role_assigned",
+          actor: request.actor,
+          scope: {
+            tenantId: membership.tenant_id,
+            resourceType: "role",
+            resourceId: `${membership.tenant_id}:${membership.user_id}`,
+            platformWide: false,
+          },
+          evidence: {
+            requestId: `role-assigned:${membership.tenant_id}:${membership.user_id}`,
+            reason: "role mutation",
+            after: {
+              userId: membership.user_id,
+              role: membership.role,
+            },
+          },
+        });
         return {
           status: 200,
           body: {
@@ -258,6 +377,25 @@ export function registerTenantControlRoutes(service: MembershipService): TenantC
     updateTenantRole(request) {
       try {
         const membership = service.assignTenantRole(toAssignInput(request), request.actor);
+        appendTenantAuditEvent(dependencies, {
+          category: "role_configuration",
+          action: "tenant_role_updated",
+          actor: request.actor,
+          scope: {
+            tenantId: membership.tenant_id,
+            resourceType: "role",
+            resourceId: `${membership.tenant_id}:${membership.user_id}`,
+            platformWide: false,
+          },
+          evidence: {
+            requestId: `role-updated:${membership.tenant_id}:${membership.user_id}`,
+            reason: "role mutation",
+            after: {
+              userId: membership.user_id,
+              role: membership.role,
+            },
+          },
+        });
         return {
           status: 200,
           body: {
@@ -270,4 +408,3 @@ export function registerTenantControlRoutes(service: MembershipService): TenantC
     },
   };
 }
-
