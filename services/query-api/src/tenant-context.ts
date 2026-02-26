@@ -16,7 +16,7 @@ export interface ResolveActiveTenantInput {
 export interface ResolvedActiveTenantContext {
   tenant_id: string;
   role: BuiltInRole;
-  source: "requested" | "last_used" | "first_available";
+  source: "requested" | "last_used";
 }
 
 export class ActiveTenantContextError extends Error {
@@ -89,17 +89,8 @@ export function resolveActiveTenantContext(
     }
   }
 
-  const fallbackMembership = memberships[0];
-  if (!fallbackMembership) {
-    throw new ActiveTenantContextError(
-      "TENANT_CONTEXT_REQUIRED",
-      "active tenant context is required for query execution",
-    );
-  }
-
-  return {
-    tenant_id: fallbackMembership.tenant_id,
-    role: fallbackMembership.role,
-    source: "first_available",
-  };
+  throw new ActiveTenantContextError(
+    "TENANT_CONTEXT_REQUIRED",
+    "active tenant context is required for query execution",
+  );
 }
