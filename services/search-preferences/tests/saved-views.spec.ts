@@ -5,6 +5,7 @@ import {
   SavedViewAccessDeniedError,
   SavedViewPayload,
 } from "../src/saved-view-store";
+import { registerSavedViewRoutes } from "../src/routes/saved-views";
 
 function payload(overrides: Partial<SavedViewPayload> = {}): SavedViewPayload {
   return {
@@ -136,5 +137,115 @@ describe("saved view default behavior", () => {
     );
     expect(store.loadDefaultView({ tenantId: "tenant-alpha", userId: "user-a" })?.id).toBe(systemDefault.id);
     expect(first.id).not.toBe(systemDefault.id);
+  });
+});
+
+describe("saved view routes", () => {
+  it("supports personal view lifecycle with no-sharing guarantees", () => {
+    const store = createStore();
+    const routes = registerSavedViewRoutes(store);
+
+    const created = routes.createSavedView({
+      tenantId: "tenant-alpha",
+      userId: "user-a",
+      actorUserId: "user-a",
+      name: "Hunt View",
+      payload: payload(),
+      setAsDefault: true,
+    });
+    expect(created.ok).toBe(true);
+    if (!created.ok) {
+      throw new Error("expected create to succeed");
+    }
+
+    const list = routes.listSavedViews({
+      tenantId: "tenant-alpha",
+      userId: "user-a",
+      actorUserId: "user-a",
+    });
+    expect(list.ok).toBe(true);
+    if (!list.ok) {
+      throw new Error("expected list to succeed");
+    }
+    expect(list.data).toHaveLength(1);
+
+    const updated = routes.updateSavedView({
+      tenantId: "tenant-alpha",
+      userId: "user-a",
+      actorUserId: "user-a",
+      viewId: created.data.id,
+      name: "Hunt View Updated",
+    });
+    expect(updated).toMatchObject({
+      ok: true,
+      status: 200,
+      data: {
+        id: created.data.id,
+        name: "Hunt View Updated",
+      },
+    });
+
+    const defaultView = routes.loadDefaultView({
+      tenantId: "tenant-alpha",
+      userId: "user-a",
+      actorUserId: "user-a",
+    });
+    expect(defaultView).toMatchObject({
+      ok: true,
+      data: {
+        id: created.data.id,
+      },
+    });
+
+    const deleted = routes.deleteSavedView({
+      tenantId: "tenant-alpha",
+      userId: "user-a",
+      actorUserId: "user-a",
+      viewId: created.data.id,
+    });
+    expect(deleted).toEqual({
+      ok: true,
+      status: 200,
+      data: { deleted: true },
+    });
+  });
+
+  it("rejects explicit cross-user access attempts", () => {
+    const store = createStore();
+    const routes = registerSavedViewRoutes(store);
+    const view = store.createPersonalView({
+      tenantId: "tenant-alpha",
+      userId: "user-a",
+      name: "Owner View",
+      payload: payload(),
+    });
+
+    const deniedList = routes.listSavedViews({
+      tenantId: "tenant-alpha",
+      userId: "user-a",
+      actorUserId: "user-b",
+    });
+    expect(deniedList).toMatchObject({
+      ok: false,
+      status: 403,
+      error: {
+        code: "SAVED_VIEW_FORBIDDEN",
+      },
+    });
+
+    const deniedUpdate = routes.updateSavedView({
+      tenantId: "tenant-alpha",
+      userId: "user-a",
+      actorUserId: "user-b",
+      viewId: view.id,
+      name: "attempted takeover",
+    });
+    expect(deniedUpdate).toMatchObject({
+      ok: false,
+      status: 403,
+      error: {
+        code: "SAVED_VIEW_FORBIDDEN",
+      },
+    });
   });
 });
