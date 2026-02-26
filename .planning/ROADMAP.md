@@ -30,10 +30,12 @@ Decimal phases appear between their surrounding integers in numeric order.
   2. Security admin assigns tenant-scoped roles to users and those users immediately receive role-appropriate access.
   3. Analyst attempts cross-tenant queries and only receives authorized-tenant data at query time.
   4. Auditor reviews immutable logs for access/config changes and can export the audit record set.
-**Plans**: TBD
+**Plans**: 3 plans
 
 Plans:
-- [ ] 01-01: Tenant model, RBAC model, and policy enforcement baseline
+- [ ] 01-01-PLAN.md - Tenant lifecycle, membership model, and fixed-role authorization baseline
+- [ ] 01-02-PLAN.md - Query-time tenant isolation and explicit one-tenant-at-a-time context switching
+- [ ] 01-03-PLAN.md - Immutable audit log pipeline and role-scoped JSONL/CSV export
 
 ### Phase 2: Ingestion & Normalization Foundation
 **Goal**: Raw security telemetry is ingested, normalized, recoverable, and measurable.
@@ -115,7 +117,7 @@ Phases execute in numeric order: 1 -> 1.1 -> 1.2 -> 2 -> 2.1 -> 3
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Tenant & Access Foundation | 0/1 | Not started | - |
+| 1. Tenant & Access Foundation | 0/3 | Not started | - |
 | 2. Ingestion & Normalization Foundation | 0/1 | Not started | - |
 | 3. Search & Investigation Experience | 0/1 | Not started | - |
 | 4. Detection & Correlation Engine | 0/1 | Not started | - |
@@ -123,4 +125,4 @@ Phases execute in numeric order: 1 -> 1.1 -> 1.2 -> 2 -> 2.1 -> 3
 | 6. Reliability & Compliance Hardening | 0/1 | Not started | - |
 
 ---
-*Last updated: 2026-02-26 after roadmap creation*
+*Last updated: 2026-02-26 after Phase 1 planning*
