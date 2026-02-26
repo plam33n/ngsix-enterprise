@@ -12,7 +12,7 @@ Build a self-hosted, multi-tenant MSSP SIEM in vertical phases: secure tenant fo
 
 Decimal phases appear between their surrounding integers in numeric order.
 
-- [ ] **Phase 1: Tenant & Access Foundation** - Establish tenant model, RBAC, isolation enforcement, and audit baseline.
+- [x] **Phase 1: Tenant & Access Foundation** - Establish tenant model, RBAC, isolation enforcement, and audit baseline.
 - [ ] **Phase 2: Ingestion & Normalization Foundation** - Build replayable ingest spine and canonical event mapping.
 - [ ] **Phase 3: Search & Investigation Experience** - Deliver tenant-safe search, pivots, and personalized investigation UX.
 - [ ] **Phase 4: Detection & Correlation Engine** - Enable event-time correlation, dedupe/suppression, and explainable alerts.
@@ -39,7 +39,7 @@ Plans:
 - [x] 01-04-PLAN.md - Runtime tenant-control API wiring with Postgres-backed persistence
 - [x] 01-05-PLAN.md - Strict tenant-context enforcement and missing-context query rejection
 - [x] 01-06-PLAN.md - Shared suspended-tenant write guards for ingest and rule mutation paths
-- [ ] 01-07-PLAN.md - Runtime audit producer wiring and OpenSearch append-only persistence
+- [x] 01-07-PLAN.md - Runtime audit producer wiring and OpenSearch append-only persistence
 
 ### Phase 2: Ingestion & Normalization Foundation
 **Goal**: Raw security telemetry is ingested, normalized, recoverable, and measurable.
@@ -121,7 +121,7 @@ Phases execute in numeric order: 1 -> 1.1 -> 1.2 -> 2 -> 2.1 -> 3
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Tenant & Access Foundation | 6/7 | In Progress | - |
+| 1. Tenant & Access Foundation | 7/7 | Complete | 2026-02-26 |
 | 2. Ingestion & Normalization Foundation | 0/1 | Not started | - |
 | 3. Search & Investigation Experience | 0/1 | Not started | - |
 | 4. Detection & Correlation Engine | 0/1 | Not started | - |
@@ -129,4 +129,4 @@ Phases execute in numeric order: 1 -> 1.1 -> 1.2 -> 2 -> 2.1 -> 3
 | 6. Reliability & Compliance Hardening | 0/1 | Not started | - |
 
 ---
-*Last updated: 2026-02-26 after Phase 1 Plan 06 execution*
+*Last updated: 2026-02-26 after Phase 1 Plan 07 execution*
