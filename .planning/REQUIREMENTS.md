@@ -9,7 +9,7 @@
 
 - [x] **TEN-01**: Security admin can create and manage multiple customer tenants in a shared deployment.
 - [x] **TEN-02**: Security admin can assign role-based permissions to users per tenant.
-- [ ] **TEN-03**: Analyst can only view data for authorized tenants, enforced at query time.
+- [x] **TEN-03**: Analyst can only view data for authorized tenants, enforced at query time.
 - [x] **TEN-04**: Auditor can review access and configuration changes with immutable audit logs.
 
 ### Ingestion & Normalization
@@ -88,7 +88,7 @@
 |-------------|-------|--------|
 | TEN-01 | Phase 1: Tenant & Access Foundation | Complete |
 | TEN-02 | Phase 1: Tenant & Access Foundation | Complete |
-| TEN-03 | Phase 1: Tenant & Access Foundation | Pending |
+| TEN-03 | Phase 1: Tenant & Access Foundation | Complete |
 | TEN-04 | Phase 1: Tenant & Access Foundation | Complete |
 | ING-01 | Phase 2: Ingestion & Normalization Foundation | Pending |
 | ING-02 | Phase 2: Ingestion & Normalization Foundation | Pending |
