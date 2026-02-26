@@ -51,13 +51,14 @@ Plans:
   3. Analyst queries ingested records and finds canonical normalized fields present on required mapped events.
   4. Operator sees invalid/failed events routed to dead-letter flow with explicit reason codes.
   5. Security admin replays previously failed ingestion after parser/mapping fix and observes successful recovery.
-**Plans**: 4 plans
+**Plans**: 5 plans
 
 Plans:
 - [x] 02-01-PLAN.md - Ingest contracts, tenant-scoped source onboarding, and gateway source attribution
 - [x] 02-02-PLAN.md - Strict OCSF normalization gates, DLQ segmentation, retry policy, and source-quality auto-pause
 - [x] 02-03-PLAN.md - Replay orchestrator with idempotent dedupe, pause/resume, and operator control routes
 - [x] 02-04-PLAN.md - OpenSearch ingest templates and end-to-end ingest/DLQ/replay integration verification
+- [x] 02-05-PLAN.md - Source-quality runtime wiring and operator alert visibility gap closure
 
 ### Phase 3: Search & Investigation Experience
 **Goal**: Analysts can quickly investigate normalized data with tenant-safe search and personalized workflows.
@@ -125,11 +126,11 @@ Phases execute in numeric order: 1 -> 1.1 -> 1.2 -> 2 -> 2.1 -> 3
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Tenant & Access Foundation | 7/7 | Complete    | 2026-02-26 |
-| 2. Ingestion & Normalization Foundation | 4/4 | Complete | 2026-02-26 |
+| 2. Ingestion & Normalization Foundation | 5/5 | Complete | 2026-02-26 |
 | 3. Search & Investigation Experience | 0/1 | Not started | - |
 | 4. Detection & Correlation Engine | 0/1 | Not started | - |
 | 5. Alert Triage, Case Workflow & AI Assist | 0/1 | Not started | - |
 | 6. Reliability & Compliance Hardening | 0/1 | Not started | - |
 
 ---
-*Last updated: 2026-02-26 after Phase 02 Plan 04 completion*
+*Last updated: 2026-02-26 after Phase 02 Plan 05 completion*
