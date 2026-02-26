@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { SourceAttributedRawEnvelope } from "../../../packages/ingest-contracts/src/source-envelope";
 import { normalizeEnvelope, NormalizationError } from "../src/normalizer";
@@ -14,9 +14,11 @@ const ENVELOPE: SourceAttributedRawEnvelope = {
 
 describe("strict normalization", () => {
   it("routes missing canonical required fields to schema DLQ and preserves raw envelope", async () => {
+    const recordOutcome = vi.fn();
     const result = await normalizeEnvelope({
       envelope: ENVELOPE,
       attempt: 1,
+      sourceQualityMonitor: { recordOutcome },
       mapToCanonical: () => ({
         class_uid: 1,
         category_uid: 1,
@@ -26,6 +28,17 @@ describe("strict normalization", () => {
       }),
       now: () => "2026-02-26T23:00:01.000Z",
     });
+
+    expect(recordOutcome).toHaveBeenCalledWith(
+      expect.objectContaining({
+        tenantId: "tenant-1",
+        sourceType: "syslog",
+        sourceId: "edge-a",
+        success: false,
+        failureCategory: "schema",
+        timestamp: "2026-02-26T23:00:00.000Z",
+      }),
+    );
 
     expect(result).toMatchObject({
       ok: false,
@@ -45,15 +58,28 @@ describe("strict normalization", () => {
   });
 
   it("schedules retry with exponential backoff for transient transport failures", async () => {
+    const recordOutcome = vi.fn();
     const result = await normalizeEnvelope({
       envelope: ENVELOPE,
       attempt: 1,
+      sourceQualityMonitor: { recordOutcome },
       mapToCanonical: () => {
         const error = new Error("transport timeout") as NormalizationError;
         error.reasonCode = "INGEST_TRANSPORT_TIMEOUT";
         throw error;
       },
     });
+
+    expect(recordOutcome).toHaveBeenCalledWith(
+      expect.objectContaining({
+        tenantId: "tenant-1",
+        sourceType: "syslog",
+        sourceId: "edge-a",
+        success: false,
+        failureCategory: "transport",
+        timestamp: "2026-02-26T23:00:00.000Z",
+      }),
+    );
 
     expect(result).toMatchObject({
       ok: false,
@@ -70,9 +96,11 @@ describe("strict normalization", () => {
   });
 
   it("returns normalized events only when required canonical fields are present", async () => {
+    const recordOutcome = vi.fn();
     const result = await normalizeEnvelope({
       envelope: ENVELOPE,
       attempt: 1,
+      sourceQualityMonitor: { recordOutcome },
       mapToCanonical: () => ({
         class_uid: 1,
         category_uid: 1,
@@ -83,6 +111,16 @@ describe("strict normalization", () => {
         },
       }),
     });
+
+    expect(recordOutcome).toHaveBeenCalledWith(
+      expect.objectContaining({
+        tenantId: "tenant-1",
+        sourceType: "syslog",
+        sourceId: "edge-a",
+        success: true,
+        timestamp: "2026-02-26T23:00:00.000Z",
+      }),
+    );
 
     expect(result).toMatchObject({
       ok: true,

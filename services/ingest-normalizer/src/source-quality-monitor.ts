@@ -31,6 +31,7 @@ interface RecordedSourceOutcome {
 interface SourceWindowState {
   outcomes: RecordedSourceOutcome[];
   autoPause: boolean;
+  latestAlert?: SourceQualityAlert;
 }
 
 export interface SourceQualitySnapshot {
@@ -127,6 +128,7 @@ export class SourceQualityMonitor {
         autoPause: true,
         triggeredAt: nowDate.toISOString(),
       };
+      state.latestAlert = alert;
     }
 
     this.windows.set(key, state);
@@ -143,6 +145,18 @@ export class SourceQualityMonitor {
       return null;
     }
     return this.buildSnapshot(source, state);
+  }
+
+  getLatestAlert(source: SourceKey): SourceQualityAlert | null {
+    const key = toSourceKey(source);
+    const state = this.windows.get(key);
+    if (!state?.latestAlert) {
+      return null;
+    }
+    return {
+      ...state.latestAlert,
+      failureMix: { ...state.latestAlert.failureMix },
+    };
   }
 
   private buildSnapshot(source: SourceKey, state: SourceWindowState): SourceQualitySnapshot {

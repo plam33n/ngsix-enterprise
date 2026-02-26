@@ -7,6 +7,7 @@ import { SourceAttributedRawEnvelope } from "../../../packages/ingest-contracts/
 import { validateRequiredCanonicalFields } from "../../../packages/normalization-schema/src/ocsf-required-fields";
 import { DlqRoutedEvent, routeToDlq } from "./dlq-router";
 import { classifyRetryDecision, RetryDecision } from "./retry-policy";
+import type { SourceQualityMonitor } from "./source-quality-monitor";
 
 export interface CanonicalNormalizedEvent extends Record<string, unknown> {
   metadata: {
@@ -28,6 +29,7 @@ export interface NormalizeRequest {
   attempt: number;
   mapToCanonical: CanonicalMapper;
   now?: () => string;
+  sourceQualityMonitor?: Pick<SourceQualityMonitor, "recordOutcome">;
 }
 
 export interface NormalizeSuccess {
@@ -121,18 +123,54 @@ function toRetryOrDlq(
   };
 }
 
+function failureCategoryForResult(result: NormalizeRetry | NormalizeDlq): IngestErrorCategory {
+  const category = categoryForReasonCode(result.reasonCode);
+  switch (result.status) {
+    case "retry":
+      return category;
+    case "dlq":
+      return category;
+  }
+}
+
+function recordSourceQualitySuccess(request: NormalizeRequest): void {
+  request.sourceQualityMonitor?.recordOutcome({
+    tenantId: request.envelope.tenantId,
+    sourceType: request.envelope.sourceType,
+    sourceId: request.envelope.sourceId,
+    success: true,
+    timestamp: request.envelope.receivedAt,
+  });
+}
+
+function recordSourceQualityFailure(
+  request: NormalizeRequest,
+  result: NormalizeRetry | NormalizeDlq,
+): void {
+  request.sourceQualityMonitor?.recordOutcome({
+    tenantId: request.envelope.tenantId,
+    sourceType: request.envelope.sourceType,
+    sourceId: request.envelope.sourceId,
+    success: false,
+    timestamp: request.envelope.receivedAt,
+    failureCategory: failureCategoryForResult(result),
+  });
+}
+
 export async function normalizeEnvelope(request: NormalizeRequest): Promise<NormalizeResult> {
   let mappedEvent: Record<string, unknown>;
   try {
     mappedEvent = await request.mapToCanonical(request.envelope);
   } catch (error) {
-    return toRetryOrDlq(
+    const result = toRetryOrDlq(
       request.envelope,
       request.attempt,
       resolveReasonCode(error),
       toFailureMessage(error),
       request.now,
     );
+    recordSourceQualityFailure(request, result);
+    return result;
   }
 
   const validation = validateRequiredCanonicalFields(mappedEvent);
@@ -140,8 +178,18 @@ export async function normalizeEnvelope(request: NormalizeRequest): Promise<Norm
     const failureMessage = `missing required canonical fields: ${validation.missingFields.join(", ")}`;
     const reasonCode: IngestErrorReasonCode = "INGEST_SCHEMA_REQUIRED_FIELD_MISSING";
 
-    return toRetryOrDlq(request.envelope, request.attempt, reasonCode, failureMessage, request.now);
+    const result = toRetryOrDlq(
+      request.envelope,
+      request.attempt,
+      reasonCode,
+      failureMessage,
+      request.now,
+    );
+    recordSourceQualityFailure(request, result);
+    return result;
   }
+
+  recordSourceQualitySuccess(request);
 
   return {
     ok: true,
