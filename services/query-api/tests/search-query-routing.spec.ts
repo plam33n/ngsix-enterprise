@@ -146,15 +146,20 @@ describe("tenant filter enforcement", () => {
   });
 
   it("routes search execution through server-applied tenant scope", async () => {
-    const backendCalls: Array<{ tenantId: string; body: unknown }> = [];
+    const backendCalls: Array<{
+      tenantId: string;
+      indexPattern: string;
+      tierRoute: unknown;
+      body: unknown;
+    }> = [];
     const result = await handleSearchRequest(
       {
         memberships: memberships(),
         requestedTenantId: "tenant-alpha",
-        body: {
-          query: {
-            match_all: {},
-          },
+        queryText: "failed login",
+        timeRange: {
+          from: "2026-02-24T00:00:00.000Z",
+          to: "2026-02-26T00:00:00.000Z",
         },
       },
       async (request) => {
@@ -169,13 +174,36 @@ describe("tenant filter enforcement", () => {
     }
 
     expect(result.activeTenantId).toBe("tenant-alpha");
+    expect(result.routing.indexPattern).toBe("normalized-events-hot");
+    expect(result.routing.tiers).toEqual(["hot"]);
     expect(backendCalls).toHaveLength(1);
     expect(backendCalls[0]?.tenantId).toBe("tenant-alpha");
+    expect(backendCalls[0]?.indexPattern).toBe("normalized-events-hot");
     expect(backendCalls[0]?.body).toEqual({
       query: {
         bool: {
-          must: [{ match_all: {} }],
-          filter: [{ term: { tenantId: "tenant-alpha" } }],
+          must: [
+            {
+              simple_query_string: {
+                query: "failed login",
+                fields: ["*"],
+                default_operator: "and",
+                lenient: true,
+              },
+            },
+          ],
+          filter: [
+            {
+              range: {
+                time: {
+                  gte: "2026-02-24T00:00:00.000Z",
+                  lte: "2026-02-26T00:00:00.000Z",
+                  format: "strict_date_optional_time",
+                },
+              },
+            },
+            { term: { tenantId: "tenant-alpha" } },
+          ],
         },
       },
     });
@@ -188,11 +216,6 @@ describe("tenant filter enforcement", () => {
         memberships: memberships(),
         requestedTenantId: null,
         lastUsedTenantId: null,
-        body: {
-          query: {
-            match_all: {},
-          },
-        },
       },
       executeSearch,
     );
