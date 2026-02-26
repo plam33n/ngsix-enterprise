@@ -13,7 +13,7 @@ Build a self-hosted, multi-tenant MSSP SIEM in vertical phases: secure tenant fo
 Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Tenant & Access Foundation** - Establish tenant model, RBAC, isolation enforcement, and audit baseline.
-- [ ] **Phase 2: Ingestion & Normalization Foundation** - Build replayable ingest spine and canonical event mapping.
+- [x] **Phase 2: Ingestion & Normalization Foundation** - Build replayable ingest spine and canonical event mapping.
 - [ ] **Phase 3: Search & Investigation Experience** - Deliver tenant-safe search, pivots, and personalized investigation UX.
 - [ ] **Phase 4: Detection & Correlation Engine** - Enable event-time correlation, dedupe/suppression, and explainable alerts.
 - [ ] **Phase 5: Alert Triage, Case Workflow & AI Assist** - Operationalize alert queue, case lifecycle, and grounded AI guidance.
@@ -57,7 +57,7 @@ Plans:
 - [x] 02-01-PLAN.md - Ingest contracts, tenant-scoped source onboarding, and gateway source attribution
 - [x] 02-02-PLAN.md - Strict OCSF normalization gates, DLQ segmentation, retry policy, and source-quality auto-pause
 - [x] 02-03-PLAN.md - Replay orchestrator with idempotent dedupe, pause/resume, and operator control routes
-- [ ] 02-04-PLAN.md - OpenSearch ingest templates and end-to-end ingest/DLQ/replay integration verification
+- [x] 02-04-PLAN.md - OpenSearch ingest templates and end-to-end ingest/DLQ/replay integration verification
 
 ### Phase 3: Search & Investigation Experience
 **Goal**: Analysts can quickly investigate normalized data with tenant-safe search and personalized workflows.
@@ -125,11 +125,11 @@ Phases execute in numeric order: 1 -> 1.1 -> 1.2 -> 2 -> 2.1 -> 3
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Tenant & Access Foundation | 7/7 | Complete    | 2026-02-26 |
-| 2. Ingestion & Normalization Foundation | 3/4 | In Progress | - |
+| 2. Ingestion & Normalization Foundation | 4/4 | Complete | 2026-02-26 |
 | 3. Search & Investigation Experience | 0/1 | Not started | - |
 | 4. Detection & Correlation Engine | 0/1 | Not started | - |
 | 5. Alert Triage, Case Workflow & AI Assist | 0/1 | Not started | - |
 | 6. Reliability & Compliance Hardening | 0/1 | Not started | - |
 
 ---
-*Last updated: 2026-02-26 after Phase 02 Plan 02 completion*
+*Last updated: 2026-02-26 after Phase 02 Plan 04 completion*
