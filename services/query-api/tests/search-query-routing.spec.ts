@@ -6,7 +6,9 @@ import {
   resolveActiveTenantContext,
 } from "../src/tenant-context";
 import { handleSearchRequest } from "../src/routes/search";
+import { compileSearchQuery } from "../src/search/query-compiler";
 import { applyTenantScope, TenantScopeViolationError } from "../src/search/query-scope";
+import { resolveTierRoute } from "../src/search/tier-router";
 
 function memberships(): QueryTenantMembership[] {
   return [
@@ -204,5 +206,123 @@ describe("tenant filter enforcement", () => {
       },
     });
     expect(executeSearch).not.toHaveBeenCalled();
+  });
+});
+
+describe("compiler behavior", () => {
+  it("emits deterministic bool DSL from query text, quick filters, and time range", () => {
+    const compiled = compileSearchQuery({
+      queryText: "status:failure AND host.name:web-01",
+      quickFilters: [
+        { field: "severity_id", value: 4 },
+        { field: "sourceType", values: ["syslog", "edr"] },
+      ],
+      timeRange: {
+        from: "2026-02-20T00:00:00.000Z",
+        to: "2026-02-26T00:00:00.000Z",
+      },
+      size: 250,
+      from: 0,
+      sort: [{ time: "desc" }],
+    });
+
+    expect(compiled).toEqual({
+      query: {
+        bool: {
+          must: [
+            {
+              simple_query_string: {
+                query: "status:failure AND host.name:web-01",
+                fields: ["*"],
+                default_operator: "and",
+                lenient: true,
+              },
+            },
+          ],
+          filter: [
+            { term: { severity_id: 4 } },
+            { terms: { sourceType: ["syslog", "edr"] } },
+            {
+              range: {
+                time: {
+                  gte: "2026-02-20T00:00:00.000Z",
+                  lte: "2026-02-26T00:00:00.000Z",
+                  format: "strict_date_optional_time",
+                },
+              },
+            },
+          ],
+        },
+      },
+      size: 250,
+      from: 0,
+      sort: [{ time: "desc" }],
+    });
+  });
+});
+
+describe("tier routing", () => {
+  const now = new Date("2026-02-26T00:00:00.000Z");
+
+  it("routes a recent query window to hot tier only", () => {
+    const route = resolveTierRoute(
+      {
+        from: "2026-02-24T00:00:00.000Z",
+        to: "2026-02-26T00:00:00.000Z",
+      },
+      now,
+    );
+
+    expect(route).toEqual({
+      indexPattern: "normalized-events-hot",
+      tiers: ["hot"],
+      requestedRange: {
+        from: "2026-02-24T00:00:00.000Z",
+        to: "2026-02-26T00:00:00.000Z",
+      },
+    });
+  });
+
+  it("routes boundary-spanning windows across hot, warm, and cold tiers without gaps", () => {
+    const route = resolveTierRoute(
+      {
+        from: "2025-12-20T00:00:00.000Z",
+        to: "2026-02-26T00:00:00.000Z",
+      },
+      now,
+    );
+
+    expect(route).toEqual({
+      indexPattern: "normalized-events-hot,normalized-events-warm,normalized-events-cold",
+      tiers: ["hot", "warm", "cold"],
+      requestedRange: {
+        from: "2025-12-20T00:00:00.000Z",
+        to: "2026-02-26T00:00:00.000Z",
+      },
+    });
+  });
+});
+
+describe("boundary handling", () => {
+  const now = new Date("2026-02-26T00:00:00.000Z");
+
+  it("includes warm tier at the 7d boundary and cold tier at the 30d boundary", () => {
+    const atSevenDays = resolveTierRoute(
+      {
+        from: "2026-02-19T00:00:00.000Z",
+        to: "2026-02-19T00:00:00.000Z",
+      },
+      now,
+    );
+    const atThirtyDays = resolveTierRoute(
+      {
+        from: "2026-01-27T00:00:00.000Z",
+        to: "2026-01-27T00:00:00.000Z",
+      },
+      now,
+    );
+
+    expect(atSevenDays.tiers).toEqual(["hot", "warm"]);
+    expect(atThirtyDays.tiers).toEqual(["warm", "cold"]);
   });
 });
