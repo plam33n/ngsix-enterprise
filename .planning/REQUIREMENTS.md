@@ -14,8 +14,8 @@
 
 ### Ingestion & Normalization
 
-- [ ] **ING-01**: Security admin can ingest raw log events from priority sources (syslog/Windows/cloud audit) with source attribution.
-- [ ] **ING-02**: Security admin can ingest EDR and cloud security events into the same pipeline.
+- [x] **ING-01**: Security admin can ingest raw log events from priority sources (syslog/Windows/cloud audit) with source attribution.
+- [x] **ING-02**: Security admin can ingest EDR and cloud security events into the same pipeline.
 - [ ] **ING-03**: Platform can transform raw events into normalized mapped events with required canonical fields.
 - [ ] **ING-04**: Platform can route invalid or failed events to a dead-letter path with reason codes.
 - [ ] **ING-05**: Security admin can replay failed ingestion data after parser or mapping fixes.
@@ -90,8 +90,8 @@
 | TEN-02 | Phase 1: Tenant & Access Foundation | Complete |
 | TEN-03 | Phase 1: Tenant & Access Foundation | Complete |
 | TEN-04 | Phase 1: Tenant & Access Foundation | Complete |
-| ING-01 | Phase 2: Ingestion & Normalization Foundation | Pending |
-| ING-02 | Phase 2: Ingestion & Normalization Foundation | Pending |
+| ING-01 | Phase 2: Ingestion & Normalization Foundation | Complete |
+| ING-02 | Phase 2: Ingestion & Normalization Foundation | Complete |
 | ING-03 | Phase 2: Ingestion & Normalization Foundation | Pending |
 | ING-04 | Phase 2: Ingestion & Normalization Foundation | Pending |
 | ING-05 | Phase 2: Ingestion & Normalization Foundation | Pending |
