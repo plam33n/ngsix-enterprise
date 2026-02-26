@@ -56,7 +56,7 @@ Plans:
 Plans:
 - [x] 02-01-PLAN.md - Ingest contracts, tenant-scoped source onboarding, and gateway source attribution
 - [ ] 02-02-PLAN.md - Strict OCSF normalization gates, DLQ segmentation, retry policy, and source-quality auto-pause
-- [ ] 02-03-PLAN.md - Replay orchestrator with idempotent dedupe, pause/resume, and operator control routes
+- [x] 02-03-PLAN.md - Replay orchestrator with idempotent dedupe, pause/resume, and operator control routes
 - [ ] 02-04-PLAN.md - OpenSearch ingest templates and end-to-end ingest/DLQ/replay integration verification
 
 ### Phase 3: Search & Investigation Experience
@@ -125,11 +125,11 @@ Phases execute in numeric order: 1 -> 1.1 -> 1.2 -> 2 -> 2.1 -> 3
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Tenant & Access Foundation | 7/7 | Complete    | 2026-02-26 |
-| 2. Ingestion & Normalization Foundation | 1/4 | In Progress | - |
+| 2. Ingestion & Normalization Foundation | 2/4 | In Progress | - |
 | 3. Search & Investigation Experience | 0/1 | Not started | - |
 | 4. Detection & Correlation Engine | 0/1 | Not started | - |
 | 5. Alert Triage, Case Workflow & AI Assist | 0/1 | Not started | - |
 | 6. Reliability & Compliance Hardening | 0/1 | Not started | - |
 
 ---
-*Last updated: 2026-02-26 after Phase 02 Plan 01 completion*
+*Last updated: 2026-02-26 after Phase 02 Plan 03 completion*

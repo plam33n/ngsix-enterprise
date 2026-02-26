@@ -3,12 +3,12 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: in_progress
-last_updated: "2026-02-26T22:30:00.000Z"
+last_updated: "2026-02-26T22:41:00.000Z"
 progress:
   total_phases: 6
   completed_phases: 1
   total_plans: 12
-  completed_plans: 8
+  completed_plans: 9
 ---
 
 # Project State
@@ -23,28 +23,28 @@ See: .planning/PROJECT.md (updated 2026-02-26)
 ## Current Position
 
 Phase: 2 of 6 (Ingestion & Normalization Foundation)
-Plan: 1 of 4 in current phase
+Plan: 3 of 4 in current phase
 Status: In progress
-Last activity: 2026-02-26 - Completed Phase 02 Plan 01 ingest contracts, source onboarding, and attribution enforcement
+Last activity: 2026-02-26 - Completed Phase 02 Plan 03 replay orchestrator, dedupe, and operator replay controls
 
-Progress: [███████░░░] 67%
+Progress: [████████░░] 75%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 8
+- Total plans completed: 9
 - Average duration: 3.5 min
-- Total execution time: 0.5 hours
+- Total execution time: 0.6 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 1 | 7 | 23 min | 3.3 min |
-| 2 | 1 | 5 min | 5.0 min |
+| 2 | 2 | 10 min | 5.0 min |
 
 **Recent Trend:**
-- Last 5 plans: 5 min, 5 min, 2 min, 2 min, 4 min
+- Last 5 plans: 5 min, 5 min, 5 min, 2 min, 2 min
 - Trend: Stable
 
 *Updated after each plan completion*
@@ -54,6 +54,7 @@ Progress: [███████░░░] 67%
 | Phase 01 P05 | 2 min | 3 tasks | 3 files |
 | Phase 01 P04 | 4 min | 3 tasks | 4 files |
 | Phase 01 P03 | 3 min | 3 tasks | 7 files |
+| Phase 02 P03 | 5 min | 3 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -88,6 +89,9 @@ Recent decisions affecting current work:
 - [Phase 02]: Readiness gates are enforced at source enablement (parse>=99%, schema>=98%, transport>=99%, sample_events>=500, trailing_window=15m).
 - [Phase 02]: Source onboarding is forward-only: backfill-at-enable requests are rejected and enabledFrom is the ingest start boundary.
 - [Phase 02]: Ingest route stamps tenant/source attribution into a shared source-attributed raw envelope before downstream handling.
+- [Phase 02]: Applied manual-only parse/schema handling and 30-minute transient replay gating so auto recovery stays policy-aligned.
+- [Phase 02]: Enforced replay scope validation with strict ISO checks and 72-hour maximum windows to prevent unbounded recovery jobs.
+- [Phase 02]: Used create-only replay writes with 7-day event_id/fingerprint dedupe checks to preserve replay idempotence.
 
 ### Pending Todos
 
@@ -99,6 +103,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-02-26 22:30 UTC
-Stopped at: Completed 02-01-PLAN.md
+Last session: 2026-02-26 22:41 UTC
+Stopped at: Completed 02-03-PLAN.md
 Resume file: None
