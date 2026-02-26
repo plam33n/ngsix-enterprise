@@ -70,10 +70,13 @@ Plans:
   3. Analyst executes queries against hot (7d), warm (30d), and cold (90d) tiers according to configured retention policy.
   4. User saves personalized searches/views and reopens them with the same filters and layout.
   5. Analyst, lead, and manager each see role-based dashboards aligned to persona responsibilities.
-**Plans**: TBD
+**Plans**: 4 plans
 
 Plans:
-- [ ] 03-01: Query APIs, retention tier behavior, and personalized frontend views
+- [ ] 03-01-PLAN.md - Tenant-safe search compiler, canonical scope alignment, and retention-tier routing foundation
+- [ ] 03-02-PLAN.md - Investigation pivots with ordered quick actions and context-preserving history
+- [ ] 03-03-PLAN.md - Shared role-dashboard shell with persona widget registry and tenant-safe aggregation API
+- [ ] 03-04-PLAN.md - Personal saved views persistence, scoped defaults, and search-state restore UX
 
 ### Phase 4: Detection & Correlation Engine
 **Goal**: Detection engineers manage correlation content and analysts receive explainable high-signal alerts.
@@ -127,7 +130,7 @@ Phases execute in numeric order: 1 -> 1.1 -> 1.2 -> 2 -> 2.1 -> 3
 |-------|----------------|--------|-----------|
 | 1. Tenant & Access Foundation | 7/7 | Complete    | 2026-02-26 |
 | 2. Ingestion & Normalization Foundation | 5/5 | Complete    | 2026-02-26 |
-| 3. Search & Investigation Experience | 0/1 | Not started | - |
+| 3. Search & Investigation Experience | 0/4 | Not started | - |
 | 4. Detection & Correlation Engine | 0/1 | Not started | - |
 | 5. Alert Triage, Case Workflow & AI Assist | 0/1 | Not started | - |
 | 6. Reliability & Compliance Hardening | 0/1 | Not started | - |
