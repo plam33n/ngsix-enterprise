@@ -38,7 +38,7 @@ Plans:
 - [x] 01-03-PLAN.md - Immutable audit log pipeline and role-scoped JSONL/CSV export
 - [x] 01-04-PLAN.md - Runtime tenant-control API wiring with Postgres-backed persistence
 - [x] 01-05-PLAN.md - Strict tenant-context enforcement and missing-context query rejection
-- [ ] 01-06-PLAN.md - Shared suspended-tenant write guards for ingest and rule mutation paths
+- [x] 01-06-PLAN.md - Shared suspended-tenant write guards for ingest and rule mutation paths
 - [ ] 01-07-PLAN.md - Runtime audit producer wiring and OpenSearch append-only persistence
 
 ### Phase 2: Ingestion & Normalization Foundation
@@ -121,7 +121,7 @@ Phases execute in numeric order: 1 -> 1.1 -> 1.2 -> 2 -> 2.1 -> 3
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Tenant & Access Foundation | 5/7 | In Progress | - |
+| 1. Tenant & Access Foundation | 6/7 | In Progress | - |
 | 2. Ingestion & Normalization Foundation | 0/1 | Not started | - |
 | 3. Search & Investigation Experience | 0/1 | Not started | - |
 | 4. Detection & Correlation Engine | 0/1 | Not started | - |
@@ -129,4 +129,4 @@ Phases execute in numeric order: 1 -> 1.1 -> 1.2 -> 2 -> 2.1 -> 3
 | 6. Reliability & Compliance Hardening | 0/1 | Not started | - |
 
 ---
-*Last updated: 2026-02-26 after Phase 1 Plan 04 execution*
+*Last updated: 2026-02-26 after Phase 1 Plan 06 execution*
