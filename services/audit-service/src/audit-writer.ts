@@ -14,6 +14,10 @@ export interface AuditEventStore {
   list(): AuditEvent[];
 }
 
+export interface CreateAuditWriterOptions {
+  store?: AuditEventStore;
+}
+
 export class InMemoryAuditEventStore implements AuditEventStore {
   private readonly events: AuditEvent[] = [];
 
@@ -98,4 +102,8 @@ export class AuditWriter {
   list(): AuditEvent[] {
     return this.store.list();
   }
+}
+
+export function createAuditWriter(options: CreateAuditWriterOptions = {}): AuditWriter {
+  return new AuditWriter(options.store ?? new InMemoryAuditEventStore());
 }
