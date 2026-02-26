@@ -1,0 +1,61 @@
+{
+  "index_patterns": ["normalized-events*"],
+  "priority": 260,
+  "template": {
+    "settings": {
+      "index": {
+        "number_of_shards": "2",
+        "number_of_replicas": "1"
+      }
+    },
+    "mappings": {
+      "dynamic": "strict",
+      "properties": {
+        "tenantId": { "type": "keyword" },
+        "sourceType": { "type": "keyword" },
+        "sourceId": { "type": "keyword" },
+        "receivedAt": { "type": "date" },
+        "eventId": { "type": "keyword" },
+        "fingerprint": { "type": "keyword" },
+        "parserVersionHint": { "type": "keyword" },
+        "parserVersion": { "type": "keyword" },
+        "parserFamily": { "type": "keyword" },
+        "class_uid": { "type": "integer" },
+        "category_uid": { "type": "integer" },
+        "type_uid": { "type": "integer" },
+        "time": { "type": "date" },
+        "activity_id": { "type": "integer" },
+        "severity_id": { "type": "integer" },
+        "status_id": { "type": "integer" },
+        "metadata": {
+          "properties": {
+            "version": { "type": "keyword" },
+            "product": { "type": "keyword" },
+            "profiles": { "type": "keyword" },
+            "uid": { "type": "keyword" }
+          }
+        },
+        "ocsf": {
+          "properties": {
+            "class_name": { "type": "keyword" },
+            "category_name": { "type": "keyword" },
+            "type_name": { "type": "keyword" }
+          }
+        },
+        "replay": {
+          "properties": {
+            "jobId": { "type": "keyword" },
+            "scopeTenantId": { "type": "keyword" },
+            "scopeSourceType": { "type": "keyword" },
+            "scopeSourceId": { "type": "keyword" },
+            "writeMode": { "type": "keyword" },
+            "replayedAt": { "type": "date" }
+          }
+        }
+      }
+    }
+  },
+  "_meta": {
+    "description": "Canonical normalized ingest events with tenant/source attribution, strict OCSF fields, parser metadata, and replay tracking."
+  }
+}

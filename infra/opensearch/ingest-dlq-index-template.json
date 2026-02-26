@@ -1,0 +1,59 @@
+{
+  "index_patterns": ["ingest-dlq-events*"],
+  "priority": 261,
+  "template": {
+    "settings": {
+      "index": {
+        "number_of_shards": "1",
+        "number_of_replicas": "1"
+      }
+    },
+    "mappings": {
+      "dynamic": "strict",
+      "properties": {
+        "segment": { "type": "keyword" },
+        "reasonCode": { "type": "keyword" },
+        "failureCategory": { "type": "keyword" },
+        "failureMessage": { "type": "keyword", "ignore_above": 2048 },
+        "attempt": { "type": "integer" },
+        "poison": { "type": "boolean" },
+        "recoveryMode": { "type": "keyword" },
+        "routedAt": { "type": "date" },
+        "eventId": { "type": "keyword" },
+        "fingerprint": { "type": "keyword" },
+        "rawEnvelope": {
+          "properties": {
+            "tenantId": { "type": "keyword" },
+            "sourceType": { "type": "keyword" },
+            "sourceId": { "type": "keyword" },
+            "receivedAt": { "type": "date" },
+            "parserVersionHint": { "type": "keyword" },
+            "rawPayload": { "type": "object", "enabled": false }
+          }
+        },
+        "canonicalContext": {
+          "properties": {
+            "ocsfClassUid": { "type": "integer" },
+            "ocsfCategoryUid": { "type": "integer" },
+            "ocsfTypeUid": { "type": "integer" },
+            "metadataVersion": { "type": "keyword" }
+          }
+        },
+        "replay": {
+          "properties": {
+            "jobId": { "type": "keyword" },
+            "status": { "type": "keyword" },
+            "readCount": { "type": "long" },
+            "reprocessedCount": { "type": "long" },
+            "failedCount": { "type": "long" },
+            "deduplicatedCount": { "type": "long" },
+            "lastAttemptAt": { "type": "date" }
+          }
+        }
+      }
+    }
+  },
+  "_meta": {
+    "description": "Dead-letter ingest events with reason taxonomy, parser/source attribution, replay lifecycle metadata, and dedupe fingerprint context."
+  }
+}
