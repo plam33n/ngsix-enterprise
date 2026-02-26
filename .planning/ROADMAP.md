@@ -73,7 +73,7 @@ Plans:
 **Plans**: 4 plans
 
 Plans:
-- [ ] 03-01-PLAN.md - Tenant-safe search compiler, canonical scope alignment, and retention-tier routing foundation
+- [x] 03-01-PLAN.md - Tenant-safe search compiler, canonical scope alignment, and retention-tier routing foundation
 - [ ] 03-02-PLAN.md - Investigation pivots with ordered quick actions and context-preserving history
 - [ ] 03-03-PLAN.md - Shared role-dashboard shell with persona widget registry and tenant-safe aggregation API
 - [ ] 03-04-PLAN.md - Personal saved views persistence, scoped defaults, and search-state restore UX
@@ -130,10 +130,10 @@ Phases execute in numeric order: 1 -> 1.1 -> 1.2 -> 2 -> 2.1 -> 3
 |-------|----------------|--------|-----------|
 | 1. Tenant & Access Foundation | 7/7 | Complete    | 2026-02-26 |
 | 2. Ingestion & Normalization Foundation | 5/5 | Complete    | 2026-02-26 |
-| 3. Search & Investigation Experience | 0/4 | Not started | - |
+| 3. Search & Investigation Experience | 1/4 | In Progress | - |
 | 4. Detection & Correlation Engine | 0/1 | Not started | - |
 | 5. Alert Triage, Case Workflow & AI Assist | 0/1 | Not started | - |
 | 6. Reliability & Compliance Hardening | 0/1 | Not started | - |
 
 ---
-*Last updated: 2026-02-26 after Phase 02 Plan 05 completion*
+*Last updated: 2026-02-26 after Phase 03 Plan 01 completion*

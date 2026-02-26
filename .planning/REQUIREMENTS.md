@@ -22,9 +22,9 @@
 
 ### Search & Investigation
 
-- [ ] **SRCH-01**: Analyst can search normalized events within authorized tenant scope.
+- [x] **SRCH-01**: Analyst can search normalized events within authorized tenant scope.
 - [ ] **SRCH-02**: Analyst can pivot investigation by key entities (user, host, IP, process, rule, case).
-- [ ] **SRCH-03**: Analyst can query hot (7d), warm (30d), and cold (90d) retention tiers with configurable policies.
+- [x] **SRCH-03**: Analyst can query hot (7d), warm (30d), and cold (90d) retention tiers with configurable policies.
 - [ ] **SRCH-04**: User can save personalized searches and views for later reuse.
 - [ ] **SRCH-05**: Role-based dashboards are available for analyst, lead, and manager personas.
 
@@ -95,9 +95,9 @@
 | ING-03 | Phase 2: Ingestion & Normalization Foundation | Complete |
 | ING-04 | Phase 2: Ingestion & Normalization Foundation | Complete |
 | ING-05 | Phase 2: Ingestion & Normalization Foundation | Complete |
-| SRCH-01 | Phase 3: Search & Investigation Experience | Pending |
+| SRCH-01 | Phase 3: Search & Investigation Experience | Complete |
 | SRCH-02 | Phase 3: Search & Investigation Experience | Pending |
-| SRCH-03 | Phase 3: Search & Investigation Experience | Pending |
+| SRCH-03 | Phase 3: Search & Investigation Experience | Complete |
 | SRCH-04 | Phase 3: Search & Investigation Experience | Pending |
 | SRCH-05 | Phase 3: Search & Investigation Experience | Pending |
 | DET-01 | Phase 4: Detection & Correlation Engine | Pending |
@@ -123,4 +123,4 @@
 
 ---
 *Requirements defined: 2026-02-26*
-*Last updated: 2026-02-26 after Phase 02 Plan 04 completion*
+*Last updated: 2026-02-26 after Phase 03 Plan 01 completion*
