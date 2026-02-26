@@ -3,12 +3,12 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: in_progress
-last_updated: "2026-02-26T20:58:05Z"
+last_updated: "2026-02-26T21:05:30Z"
 progress:
   total_phases: 6
   completed_phases: 0
   total_plans: 7
-  completed_plans: 4
+  completed_plans: 5
 ---
 
 # Project State
@@ -23,33 +23,34 @@ See: .planning/PROJECT.md (updated 2026-02-26)
 ## Current Position
 
 Phase: 1 of 6 (Tenant & Access Foundation)
-Plan: 4 of 7 in current phase
+Plan: 5 of 7 in current phase
 Status: In progress
-Last activity: 2026-02-26 - Completed 01-05-PLAN.md (strict tenant-context enforcement and missing-context rejection)
+Last activity: 2026-02-26 - Completed 01-04-PLAN.md (runtime tenant-control API wiring with Postgres-backed persistence)
 
-Progress: [██████░░░░] 57%
+Progress: [███████░░░] 71%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 4
-- Average duration: 3 min
-- Total execution time: 0.2 hours
+- Total plans completed: 5
+- Average duration: 3.2 min
+- Total execution time: 0.3 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
-| 1 | 4 | 12 min | 3 min |
+| 1 | 5 | 16 min | 3.2 min |
 
 **Recent Trend:**
-- Last 5 plans: 4 min, 3 min, 3 min, 2 min
+- Last 5 plans: 4 min, 3 min, 3 min, 2 min, 4 min
 - Trend: Improving
 
 *Updated after each plan completion*
 | Phase 01 P05 | 2 min | 3 tasks | 3 files |
 | Phase 01 P03 | 3 min | 3 tasks | 7 files |
 | Phase 01 P02 | 4 min | 3 tasks | 7 files |
+| Phase 01 P04 | 4 min | 3 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -72,6 +73,9 @@ Recent decisions affecting current work:
 - [Phase 01]: Removed first-available tenant fallback from active tenant resolution. — Missing active tenant context now fails explicitly instead of silently selecting tenant scope.
 - [Phase 01]: Search route maps tenant-context failures to deterministic client errors (400/403). — Clients receive explicit missing-context and access-denied responses before query execution.
 - [Phase 01]: Added regression guard that missing tenant context never reaches backend execution. — Prevents future regressions from reintroducing implicit fallback behavior.
+- [Phase 01]: Kept MembershipService synchronous and introduced a synchronous Postgres store contract for deterministic runtime wiring. — Avoids cross-cutting async refactors while still delivering persistent store injection and runtime API behavior for tenant control.
+- [Phase 01]: Used a deterministic Postgres query harness for API integration coverage without external DB bootstrapping. — Keeps tests runnable in this repository while still validating Postgres-backed route and server wiring end-to-end.
+- [Phase 01]: Mapped persistence and domain failures into deterministic HTTP-style error payloads at route boundaries. — Ensures tenant lifecycle and role mutation authorization or constraint failures produce predictable API responses.
 
 ### Pending Todos
 
@@ -83,6 +87,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-02-26 20:58 UTC
-Stopped at: Completed 01-05-PLAN.md
+Last session: 2026-02-26 21:05 UTC
+Stopped at: Completed 01-04-PLAN.md
 Resume file: None
