@@ -1,0 +1,19 @@
+{
+  "roles": {
+    "platform_admin": {
+      "description": "Platform Admin can export tenant-scoped and platform-wide audit datasets",
+      "scopes": ["tenant", "platform"],
+      "formats": ["jsonl", "csv"]
+    },
+    "tenant_admin": {
+      "description": "Tenant Admin can export only their active tenant scope",
+      "scopes": ["tenant"],
+      "formats": ["jsonl", "csv"]
+    },
+    "auditor": {
+      "description": "Auditor can export only their active tenant scope",
+      "scopes": ["tenant"],
+      "formats": ["jsonl", "csv"]
+    }
+  }
+}
