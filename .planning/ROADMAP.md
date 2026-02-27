@@ -18,6 +18,8 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 4: Detection & Correlation Engine** - Enable event-time correlation, dedupe/suppression, and explainable alerts. (completed 2026-02-27)
 - [x] **Phase 5: Alert Triage, Case Workflow & AI Assist** - Operationalize alert queue, case lifecycle, and grounded AI guidance. (completed 2026-02-27)
 - [x] **Phase 6: Reliability & Compliance Hardening** - Validate SLOs, loss visibility, and ISO 27001-aligned evidence posture. (completed 2026-02-27)
+- [ ] **Phase 7: Human Validation & E2E Sign-off** - Close human-needed UX/runtime validations for search and detection analyst flows.
+- [ ] **Phase 8: Local Runtime Bootstrap & Release Hygiene** - Add runnable local stack bootstrap and finalize roadmap/doc consistency for milestone closure.
 
 ## Phase Details
 
@@ -127,7 +129,37 @@ Plans:
 Plans:
 - [x] 06-01-PLAN.md - OPS-01 fixed-window ingestion completeness/loss SLI rollups and operator route contracts
 - [x] 06-02-PLAN.md - OPS-02 latency SLO evaluator, deterministic alert-state transitions, and target-load gate artifacts
-- [ ] 06-03-PLAN.md - OPS-03 signed ISO evidence package exports with hash-chain custody and retention policy artifacts
+- [x] 06-03-PLAN.md - OPS-03 signed ISO evidence package exports with hash-chain custody and retention policy artifacts
+
+### Phase 7: Human Validation & E2E Sign-off
+**Goal**: Convert remaining human-needed verifications into explicit validated outcomes for milestone confidence.
+**Depends on**: Phase 6
+**Requirements**: SRCH-01, SRCH-02, SRCH-03, SRCH-04, SRCH-05, DET-03, DET-05
+**Gap Closure:** Resolves audit tech-debt items for phase 03/04 human validation coverage.
+**Success Criteria** (what must be TRUE):
+  1. Search/investigation UX flows are manually validated with recorded pass/fail evidence.
+  2. Detection alert-detail UX and prod-like idempotency checks are executed with explicit outcomes.
+  3. Any residual validation failures are converted into structured gap closure plans.
+**Plans**: TBD
+
+Plans:
+- [ ] 07-01: Human validation script + evidence capture for search and dashboard flows
+- [ ] 07-02: Human/prod-like validation for detection alert detail and dedupe/idempotency behavior
+
+### Phase 8: Local Runtime Bootstrap & Release Hygiene
+**Goal**: Provide a runnable local stack and final documentation hygiene for real end-to-end milestone checks.
+**Depends on**: Phase 7
+**Requirements**: OPS-03
+**Gap Closure:** Resolves audit/documentation debt and local runtime bootstrap concerns before milestone archive.
+**Success Criteria** (what must be TRUE):
+  1. Developers can start a local stack with one documented command path.
+  2. Frontend runtime shell is launchable for manual validation against local services.
+  3. Roadmap and planning documentation are internally consistent for archive readiness.
+**Plans**: TBD
+
+Plans:
+- [ ] 08-01: Add local stack bootstrap (compose/scripts/env template) for services and data dependencies
+- [ ] 08-02: Add frontend runtime startup + smoke path and close remaining roadmap/doc consistency issues
 
 ## Progress
 
@@ -142,6 +174,8 @@ Phases execute in numeric order: 1 -> 1.1 -> 1.2 -> 2 -> 2.1 -> 3
 | 4. Detection & Correlation Engine | 4/4 | Complete    | 2026-02-27 |
 | 5. Alert Triage, Case Workflow & AI Assist | 6/6 | Complete    | 2026-02-27 |
 | 6. Reliability & Compliance Hardening | 3/3 | Complete    | 2026-02-27 |
+| 7. Human Validation & E2E Sign-off | 0/2 | Not started | - |
+| 8. Local Runtime Bootstrap & Release Hygiene | 0/2 | Not started | - |
 
 ---
 *Last updated: 2026-02-27 after Phase 06 Plan 02 completion*
