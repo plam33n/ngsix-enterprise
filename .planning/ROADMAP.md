@@ -88,10 +88,13 @@ Plans:
   3. Alert stream shows deduplication/suppression behavior reducing duplicate alerts for repeated trigger patterns.
   4. Detection engineer manages versioned rule packs and can select active content versions.
   5. Analyst opens an alert and sees explainable correlation context plus linked evidence artifacts.
-**Plans**: TBD
+**Plans**: 4 plans
 
 Plans:
-- [ ] 04-01: Correlator runtime, rule lifecycle, and alert evidence contracts
+- [ ] 04-01-PLAN.md - Rule lifecycle and versioned rule-pack control plane with activation gates
+- [ ] 04-02-PLAN.md - Event-time correlator runtime with global watermark and late-event handling
+- [ ] 04-03-PLAN.md - Deterministic dedupe/suppression state and idempotent alert writes
+- [ ] 04-04-PLAN.md - Explainable alert detail contracts, evidence deep links, and analyst UI rendering
 
 ### Phase 5: Alert Triage, Case Workflow & AI Assist
 **Goal**: Analysts triage alerts end-to-end through case workflows with bounded AI acceleration.
