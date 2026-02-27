@@ -122,10 +122,12 @@ Plans:
   1. Operator monitors ingestion completeness and loss by tenant/source with actionable gap visibility.
   2. Operator monitors correlation/alert latency against SLO targets at intended load.
   3. Auditor/operator exports audit-relevant records aligned to ISO 27001 control evidence needs.
-**Plans**: TBD
+**Plans**: 3 plans
 
 Plans:
-- [ ] 06-01: SLO instrumentation, load validation, and ISO evidence export pathways
+- [ ] 06-01-PLAN.md - OPS-01 fixed-window ingestion completeness/loss SLI rollups and operator route contracts
+- [ ] 06-02-PLAN.md - OPS-02 latency SLO evaluator, deterministic alert-state transitions, and target-load gate artifacts
+- [ ] 06-03-PLAN.md - OPS-03 signed ISO evidence package exports with hash-chain custody and retention policy artifacts
 
 ## Progress
 
