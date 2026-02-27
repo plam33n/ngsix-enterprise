@@ -3,12 +3,12 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: unknown
-last_updated: "2026-02-27T00:47:07.689Z"
+last_updated: "2026-02-27T00:55:44.747Z"
 progress:
   total_phases: 4
   completed_phases: 3
   total_plans: 20
-  completed_plans: 17
+  completed_plans: 18
 ---
 
 
@@ -25,11 +25,11 @@ See: .planning/PROJECT.md (updated 2026-02-26)
 ## Current Position
 
 Phase: 4 of 6 (Detection & Correlation Engine)
-Plan: 2 of 4 in current phase
+Plan: 3 of 4 in current phase
 Status: In progress
-Last activity: 2026-02-27 - Completed Phase 04 Plan 01 rule lifecycle and versioned rule-pack control plane with activation gates
+Last activity: 2026-02-27 - Completed Phase 04 Plan 02 event-time correlator runtime with global watermark and late-event handling
 
-Progress: [████████▓░] 85%
+Progress: [█████████░] 90%
 
 ## Performance Metrics
 
@@ -66,6 +66,7 @@ Progress: [████████▓░] 85%
 | Phase 03-search-investigation-experience P02 | 2 min | 2 tasks | 6 files |
 | Phase 03-search-investigation-experience P04 | 5 min | 3 tasks | 6 files |
 | Phase 04-detection-correlation-engine P01 | 4 min | 3 tasks | 7 files |
+| Phase 04-detection-correlation-engine P02 | 5 min | 3 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -125,6 +126,8 @@ Recent decisions affecting current work:
 - [Phase 03-search-investigation-experience]: System default is tenant-scoped with personal default override so default resolution is deterministic per tenant+user context.
 - [Phase 04-detection-correlation-engine]: Activation now enforces syntax validation plus bounded dry-run before active pointer mutation.
 - [Phase 04-detection-correlation-engine]: Rule and pack active selection now uses seqNo/primaryTerm compare-and-set tokens for deterministic concurrent updates.
+- [Phase 04-detection-correlation-engine]: Runner loads active rule versions and evaluates only supported sequence/threshold patterns for deterministic DET-02 execution.
+- [Phase 04-detection-correlation-engine]: Correlation run IDs derive from deterministic execution inputs, and run metadata always records watermark and late-event counters.
 
 ### Pending Todos
 
@@ -136,6 +139,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-02-27 00:47 UTC
-Stopped at: Completed 04-detection-correlation-engine-01-PLAN.md
-Resume file: .planning/phases/04-detection-correlation-engine/04-02-PLAN.md
+Last session: 2026-02-27 00:56 UTC
+Stopped at: Completed 04-detection-correlation-engine-02-PLAN.md
+Resume file: .planning/phases/04-detection-correlation-engine/04-03-PLAN.md
