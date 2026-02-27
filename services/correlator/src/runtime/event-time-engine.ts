@@ -1,4 +1,5 @@
 import { GlobalWatermarkPolicy, LateDropReason, WatermarkDisposition } from "./watermark-policy";
+import { CorrelationPattern, CorrelationPatternMatch, evaluatePattern } from "./patterns";
 
 export interface NormalizedCorrelationEvent {
   eventId: string;
@@ -36,6 +37,10 @@ export interface EventTimeEvaluationResult {
     droppedLateCount: number;
     watermarkMs: number;
   };
+}
+
+export interface EventTimeCorrelationResult extends EventTimeEvaluationResult {
+  matches: CorrelationPatternMatch[];
 }
 
 function toEventTimeMs(eventTime: string): number {
@@ -105,5 +110,19 @@ export function evaluateEventTimeOrder(
       droppedLateCount: droppedLate.length,
       watermarkMs,
     },
+  };
+}
+
+export function evaluateEventTimeCorrelation(
+  events: NormalizedCorrelationEvent[],
+  config: EventTimeEngineConfig,
+  pattern: CorrelationPattern,
+): EventTimeCorrelationResult {
+  const evaluated = evaluateEventTimeOrder(events, config);
+  const matches = evaluatePattern(evaluated.orderedAcceptedEvents, pattern);
+
+  return {
+    ...evaluated,
+    matches,
   };
 }
