@@ -1,0 +1,20 @@
+{
+    "runId":  "seed-20260227T132428Z",
+    "datasetVersion":  "phase8-v1",
+    "seededAtUtc":  "2026-02-27T12:24:28.9621403Z",
+    "mode":  "validate-only",
+    "fixtures":  {
+                     "tenants":  [
+                                     "tenant-alpha",
+                                     "tenant-bravo"
+                                 ],
+                     "ingest":  {
+                                    "normalEvents":  "Included",
+                                    "dlqEvents":  "Included"
+                                },
+                     "alerts":  "Included",
+                     "cases":  "Included",
+                     "aiOutputs":  "Included",
+                     "auditEvidence":  "Included"
+                 }
+}

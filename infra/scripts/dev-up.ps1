@@ -18,7 +18,7 @@ function Assert-PathExists([string]$Path, [string]$Label) {
 }
 
 function Get-RequiredServiceNames {
-  @("opensearch", "postgres", "zookeeper", "kafka", "redis", "api-runtime", "web-runtime")
+  @("opensearch", "postgres", "kafka", "redis", "api-runtime", "web-runtime")
 }
 
 function Assert-ComposeContainsServices {
@@ -59,10 +59,16 @@ function Get-UnhealthyServices {
   }
 
   $unhealthy = @()
+  $required = Get-RequiredServiceNames
   foreach ($row in $rows) {
+    $serviceName = [string]$row.Service
+    if ($required -notcontains $serviceName) {
+      continue
+    }
+
     $health = [string]$row.Health
     if ([string]::IsNullOrWhiteSpace($health) -or $health -ne "healthy") {
-      $unhealthy += [string]$row.Service
+      $unhealthy += $serviceName
     }
   }
 

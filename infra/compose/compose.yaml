@@ -2,7 +2,7 @@ name: ngsix-local
 
 services:
   opensearch:
-    image: opensearchproject/opensearch:2.14.0
+    image: opensearchproject/opensearch:3.5.0
     environment:
       discovery.type: single-node
       plugins.security.disabled: "true"
@@ -18,7 +18,7 @@ services:
       start_period: 20s
 
   postgres:
-    image: postgres:16-alpine
+    image: postgres:18.3-alpine3.22
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-ngsix}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ngsix}
@@ -31,43 +31,30 @@ services:
       timeout: 5s
       retries: 20
 
-  zookeeper:
-    image: confluentinc/cp-zookeeper:7.6.1
-    environment:
-      ZOOKEEPER_CLIENT_PORT: 2181
-      ZOOKEEPER_TICK_TIME: 2000
-    ports:
-      - "2181:2181"
-    healthcheck:
-      test: ["CMD-SHELL", "echo srvr | nc -w 2 localhost 2181 | grep -q 'Mode:'"]
-      interval: 10s
-      timeout: 5s
-      retries: 20
-
   kafka:
-    image: confluentinc/cp-kafka:7.6.1
+    image: apache/kafka:4.1.1
     environment:
-      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
-      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093
       KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
-      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
       KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
     ports:
       - "9092:9092"
-    depends_on:
-      zookeeper:
-        condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", "kafka-topics --bootstrap-server localhost:9092 --list >/dev/null 2>&1"]
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list >/dev/null 2>&1"]
       interval: 15s
       timeout: 10s
       retries: 20
 
   redis:
-    image: redis:7-alpine
+    image: redis:8.6.1-alpine
     ports:
       - "6379:6379"
     healthcheck:
@@ -77,9 +64,11 @@ services:
       retries: 20
 
   api-runtime:
-    image: nginx:1.27-alpine
+    build:
+      context: ../../infra/runtime/api
+      dockerfile: Dockerfile
     ports:
-      - "8080:80"
+      - "8080:8080"
     depends_on:
       opensearch:
         condition: service_healthy
@@ -90,7 +79,11 @@ services:
       redis:
         condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", "wget -q -O - http://localhost >/dev/null 2>&1"]
+      test:
+        [
+          "CMD-SHELL",
+          "node -e \"fetch('http://127.0.0.1:8080/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\"",
+        ]
       interval: 10s
       timeout: 5s
       retries: 20

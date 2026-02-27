@@ -1,0 +1,39 @@
+{
+    "runId":  "runtime-e2e-20260227T143127Z",
+    "seedVersion":  "phase9-v1",
+    "generatedAtUtc":  "2026-02-27T14:31:27.8659488Z",
+    "correlationId":  "corr-20260227T143127Z",
+    "entityIds":  {
+                      "alertId":  "alert-phase9-seed-001",
+                      "caseId":  "case-phase9-seed-001"
+                  },
+    "stages":  [
+                   {
+                       "stage":  "ingest",
+                       "status":  "ok",
+                       "records":  12
+                   },
+                   {
+                       "stage":  "normalize",
+                       "status":  "ok",
+                       "records":  12
+                   },
+                   {
+                       "stage":  "search",
+                       "status":  "ok",
+                       "records":  7
+                   },
+                   {
+                       "stage":  "alert",
+                       "status":  "ok",
+                       "count":  1,
+                       "alertId":  "alert-phase9-seed-001"
+                   },
+                   {
+                       "stage":  "case",
+                       "status":  "ok",
+                       "count":  1,
+                       "caseId":  "case-phase9-seed-001"
+                   }
+               ]
+}

@@ -1,0 +1,5 @@
+ingest status=ok
+normalize status=ok
+search status=ok
+alert status=ok
+case status=ok

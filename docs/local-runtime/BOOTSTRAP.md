@@ -22,8 +22,7 @@ For stack-baseline reconciliation details and approved local deltas, see:
 `stack up` is true only when all required services are healthy:
 - `opensearch`
 - `postgres`
-- `zookeeper`
-- `kafka`
+- `kafka` (KRaft mode)
 - `redis`
 - `api-runtime`
 - `web-runtime`

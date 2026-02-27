@@ -1,0 +1,15 @@
+﻿{
+    "phase":  "07",
+    "mode":  "prod-like-local",
+    "reset_at":  "2026-02-27T11:36:18.8015596Z",
+    "fixture":  {
+                    "version":  "phase7-v1",
+                    "status":  "reseeded",
+                    "tenant_id":  "tenant-alpha",
+                    "source":  "normalized-events",
+                    "baseline_window":  {
+                                            "gte":  "2026-02-26T11:36:18.8015596Z",
+                                            "lte":  "2026-02-27T11:36:18.8015596Z"
+                                        }
+                }
+}

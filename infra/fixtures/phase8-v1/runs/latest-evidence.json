@@ -1,0 +1,23 @@
+{
+    "runId":  "evidence-20260227T132131Z",
+    "phase":  "08-local-runtime-bootstrap-release-hygiene",
+    "plan":  "02",
+    "runTimestampUtc":  "2026-02-27T12:21:31.8107473Z",
+    "datasetVersion":  "phase8-v1",
+    "stackHealth":  {
+                        "name":  "stack-up",
+                        "passed":  false,
+                        "details":  "Stack not reachable: No es posible conectar con el servidor remoto"
+                    },
+    "smoke":  {
+                  "name":  "smoke",
+                  "passed":  false,
+                  "details":  "infra/scripts/dev-smoke.ps1 failed with exit code 1"
+              },
+    "consistency":  {
+                        "name":  "consistency",
+                        "passed":  true,
+                        "details":  "ROADMAP/STATE/REQUIREMENTS consistency checks passed"
+                    },
+    "closureGate":  "BLOCKED"
+}

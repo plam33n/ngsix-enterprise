@@ -4,19 +4,207 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>NGSix SIEM Runtime Shell</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --panel: #111a2b;
+      --border: #2c3b57;
+      --text: #e4ebf7;
+      --muted: #9bb0d3;
+      --accent: #15b8a6;
+      --danger: #ff6b6b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", sans-serif;
+      background: radial-gradient(circle at 20% 0%, #1b2941, var(--bg) 60%);
+      color: var(--text);
+    }
+    main { max-width: 1100px; margin: 0 auto; padding: 20px; }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    input, select, button {
+      background: #0e1727;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    button { background: var(--accent); color: #062720; border: none; font-weight: 600; }
+    a { color: #8dc7ff; text-decoration: none; margin-right: 8px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid #26354f; }
+    .muted { color: var(--muted); }
+    .status-ok { color: #7CFCB0; }
+    .status-err { color: var(--danger); }
+  </style>
 </head>
 <body>
   <main>
     <h1>NGSix SIEM Runtime Shell</h1>
-    <p data-siem-surface="tenant">tenant switcher marker</p>
-    <p data-siem-surface="search">search results marker</p>
-    <p data-siem-surface="alert">alert detail marker</p>
-    <p data-siem-surface="case">case panel marker</p>
-    <nav>
+    <p class="muted">Runtime de validacion con datos funcionales para search, alert detail y case panel.</p>
+
+    <section class="panel" data-siem-surface="tenant">
+      <div class="row">
+        <label for="tenantSelect">Tenant</label>
+        <select id="tenantSelect"></select>
+        <span id="apiHealth" class="muted">API: checking...</span>
+      </div>
+    </section>
+
+    <nav class="panel">
+      <a href="/">Home</a>
       <a href="/search">Search</a>
       <a href="/alerts/alert-phase8-seed-001">Alert detail</a>
       <a href="/cases/case-phase8-seed-001">Case panel</a>
     </nav>
+
+    <section id="searchPanel" class="panel" data-siem-surface="search" hidden>
+      <h2>Search</h2>
+      <div class="row">
+        <input id="searchQuery" placeholder="query: user, host, source, summary" />
+        <button id="searchBtn">Run search</button>
+      </div>
+      <p id="searchMeta" class="muted"></p>
+      <table>
+        <thead>
+          <tr><th>time</th><th>source</th><th>user</th><th>host</th><th>summary</th><th>sev</th></tr>
+        </thead>
+        <tbody id="searchRows"></tbody>
+      </table>
+    </section>
+
+    <section id="alertPanel" class="panel" data-siem-surface="alert" hidden>
+      <h2>Alert Detail</h2>
+      <div id="alertBody" class="muted"></div>
+    </section>
+
+    <section id="casePanel" class="panel" data-siem-surface="case" hidden>
+      <h2>Case Panel</h2>
+      <div id="caseBody" class="muted"></div>
+    </section>
   </main>
+  <script>
+    const tenantSelect = document.getElementById("tenantSelect");
+    const apiHealth = document.getElementById("apiHealth");
+    const searchPanel = document.getElementById("searchPanel");
+    const alertPanel = document.getElementById("alertPanel");
+    const casePanel = document.getElementById("casePanel");
+    const searchRows = document.getElementById("searchRows");
+    const searchMeta = document.getElementById("searchMeta");
+    const searchQuery = document.getElementById("searchQuery");
+    const searchBtn = document.getElementById("searchBtn");
+    const alertBody = document.getElementById("alertBody");
+    const caseBody = document.getElementById("caseBody");
+
+    function currentTenant() {
+      const selected = tenantSelect.value;
+      if (selected) return selected;
+      const params = new URLSearchParams(window.location.search);
+      return params.get("tenant") || "tenant-alpha";
+    }
+
+    async function api(path) {
+      const response = await fetch(`/api${path}`);
+      if (!response.ok) {
+        throw new Error(`${path} -> ${response.status}`);
+      }
+      return response.json();
+    }
+
+    function showRoutePanel() {
+      const p = window.location.pathname;
+      searchPanel.hidden = p !== "/search";
+      alertPanel.hidden = !p.startsWith("/alerts/");
+      casePanel.hidden = !p.startsWith("/cases/");
+    }
+
+    async function loadTenants() {
+      const data = await api("/tenants");
+      tenantSelect.innerHTML = "";
+      for (const t of data.items || []) {
+        const opt = document.createElement("option");
+        opt.value = t.id;
+        opt.textContent = `${t.id} (${t.name})`;
+        tenantSelect.appendChild(opt);
+      }
+      tenantSelect.value = currentTenant();
+    }
+
+    async function loadSearch() {
+      const q = encodeURIComponent(searchQuery.value || "");
+      const tenant = encodeURIComponent(currentTenant());
+      const data = await api(`/search?tenant=${tenant}&q=${q}`);
+      searchMeta.textContent = `tenant=${data.tenantId} total=${data.total}`;
+      searchRows.innerHTML = "";
+      for (const item of data.items || []) {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td>${item.ts}</td><td>${item.source}</td><td>${item.user}</td><td>${item.host}</td><td>${item.summary}</td><td>${item.severity}</td>`;
+        searchRows.appendChild(tr);
+      }
+    }
+
+    async function loadAlert() {
+      const id = window.location.pathname.split("/").pop();
+      const data = await api(`/alerts/${id}`);
+      alertBody.innerHTML = `
+        <p><b>${data.item.title}</b> (${data.item.severity})</p>
+        <p>status: ${data.item.status}</p>
+        <p>rule: ${data.item.explainability.ruleId}</p>
+        <p>reason: ${data.item.explainability.reason}</p>
+        <p>evidence events: ${(data.evidence || []).map((e) => e.id).join(", ")}</p>
+      `;
+    }
+
+    async function loadCase() {
+      const id = window.location.pathname.split("/").pop();
+      const data = await api(`/cases/${id}`);
+      caseBody.innerHTML = `
+        <p><b>case ${data.item.id}</b> (${data.item.status}) owner=${data.item.owner}</p>
+        <p>alert: ${data.item.alertId}</p>
+        <ul>${(data.item.timeline || []).map((t) => `<li>${t.ts} - ${t.text}</li>`).join("")}</ul>
+      `;
+    }
+
+    async function boot() {
+      try {
+        const health = await api("/healthz");
+        apiHealth.textContent = `API: ${health.ok ? "healthy" : "unhealthy"}`;
+        apiHealth.className = health.ok ? "status-ok" : "status-err";
+      } catch (e) {
+        apiHealth.textContent = `API error: ${e.message}`;
+        apiHealth.className = "status-err";
+      }
+
+      await loadTenants();
+      showRoutePanel();
+
+      if (!searchPanel.hidden) {
+        await loadSearch();
+      }
+      if (!alertPanel.hidden) {
+        await loadAlert();
+      }
+      if (!casePanel.hidden) {
+        await loadCase();
+      }
+    }
+
+    tenantSelect.addEventListener("change", () => {
+      const p = new URL(window.location.href);
+      p.searchParams.set("tenant", tenantSelect.value);
+      window.location.href = p.toString();
+    });
+    searchBtn.addEventListener("click", () => loadSearch());
+
+    boot();
+  </script>
 </body>
 </html>
