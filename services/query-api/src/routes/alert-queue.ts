@@ -8,17 +8,12 @@ import {
   DEFAULT_TRIAGE_PRIORITY_WEIGHTS,
   TriagePriorityWeights,
 } from "../alerts/triage-priority";
-import { PersistedCorrelationAlertRecord } from "./alerts";
-
-export const ALERT_STATUS_VALUES = [
-  "new",
-  "in_progress",
-  "escalated",
-  "resolved",
-  "false_positive",
-] as const;
-
-export type AlertStatus = (typeof ALERT_STATUS_VALUES)[number];
+import {
+  AlertStatus,
+  ALERT_STATUS_VALUES,
+  isAlertStatus,
+  PersistedCorrelationAlertRecord,
+} from "./alerts";
 
 export interface AlertQueueRecord extends PersistedCorrelationAlertRecord {
   owner_id?: string | null;
@@ -47,11 +42,45 @@ export type AlertQueueListFetcher = (
   input: AlertQueueListQueryInput,
 ) => Promise<AlertQueueRecord[]> | AlertQueueRecord[];
 
+export interface AlertQueueClaimRequest {
+  memberships: ResolveActiveTenantInput["memberships"];
+  requestedTenantId?: string | null;
+  lastUsedTenantId?: string | null;
+  actorUserId: string;
+  alertId: string;
+}
+
+export interface AlertQueueStatusUpdateRequest {
+  memberships: ResolveActiveTenantInput["memberships"];
+  requestedTenantId?: string | null;
+  lastUsedTenantId?: string | null;
+  alertId: string;
+  status: string;
+}
+
+export type AlertQueueDetailFetcher = (
+  input: { tenantId: string; alertId: string },
+) => Promise<AlertQueueRecord | null> | AlertQueueRecord | null;
+export type AlertQueueClaimMutator = (
+  input: { tenantId: string; alertId: string; ownerId: string; expectedOwnerId: null },
+) => Promise<AlertQueueRecord | null> | AlertQueueRecord | null;
+export type AlertQueueStatusMutator = (
+  input: { tenantId: string; alertId: string; status: AlertStatus },
+) => Promise<AlertQueueRecord | null> | AlertQueueRecord | null;
+
 export interface AlertQueueError {
   ok: false;
-  status: 400 | 403;
+  status: 400 | 403 | 404 | 409;
   error: {
-    code: "TenantContextRequired" | "TenantAccessDenied" | "InvalidCursor";
+    code:
+      | "TenantContextRequired"
+      | "TenantAccessDenied"
+      | "InvalidCursor"
+      | "AlertNotFound"
+      | "AlertAlreadyClaimed"
+      | "AlertClaimConflict"
+      | "InvalidAlertStatus"
+      | "AlertStatusConflict";
     message: string;
   };
 }
@@ -82,6 +111,28 @@ export interface AlertQueueListSuccess {
 }
 
 export type AlertQueueListResult = AlertQueueListSuccess | AlertQueueError;
+
+export interface AlertQueueClaimSuccess {
+  ok: true;
+  activeTenantId: string;
+  item: {
+    alert_id: string;
+    owner_id: string;
+    status: AlertStatus;
+  };
+}
+
+export interface AlertQueueStatusUpdateSuccess {
+  ok: true;
+  activeTenantId: string;
+  item: {
+    alert_id: string;
+    status: AlertStatus;
+  };
+}
+
+export type AlertQueueClaimResult = AlertQueueClaimSuccess | AlertQueueError;
+export type AlertQueueStatusUpdateResult = AlertQueueStatusUpdateSuccess | AlertQueueError;
 
 interface CursorPayload {
   score: number;
@@ -283,5 +334,168 @@ export async function handleAlertQueueListRequest(
     activeTenantId: activeTenant.tenant_id,
     nextCursor: nextItem ? encodeCursor(toCursorPayload(nextItem)) : null,
     items,
+  };
+}
+
+function withActiveTenant(
+  request:
+    | AlertQueueClaimRequest
+    | AlertQueueStatusUpdateRequest
+    | AlertQueueListRequest
+    | {
+        memberships: ResolveActiveTenantInput["memberships"];
+        requestedTenantId?: string | null;
+        lastUsedTenantId?: string | null;
+      },
+): ReturnType<typeof resolveActiveTenantContext> | AlertQueueError {
+  try {
+    return resolveActiveTenantContext({
+      memberships: request.memberships,
+      requestedTenantId: request.requestedTenantId,
+      lastUsedTenantId: request.lastUsedTenantId,
+    });
+  } catch (error) {
+    if (error instanceof ActiveTenantContextError) {
+      return mapActiveTenantError(error);
+    }
+    throw error;
+  }
+}
+
+function mapNotFound(alertId: string): AlertQueueError {
+  return {
+    ok: false,
+    status: 404,
+    error: {
+      code: "AlertNotFound",
+      message: `alert ${alertId} was not found`,
+    },
+  };
+}
+
+function mapCrossTenant(alertId: string): AlertQueueError {
+  return {
+    ok: false,
+    status: 403,
+    error: {
+      code: "TenantAccessDenied",
+      message: `alert ${alertId} is outside active tenant scope`,
+    },
+  };
+}
+
+export async function handleAlertQueueClaimRequest(
+  request: AlertQueueClaimRequest,
+  fetchDetail: AlertQueueDetailFetcher,
+  claimAlert: AlertQueueClaimMutator,
+): Promise<AlertQueueClaimResult> {
+  const activeTenant = withActiveTenant(request);
+  if ("ok" in activeTenant && activeTenant.ok === false) {
+    return activeTenant;
+  }
+
+  const existing = await fetchDetail({
+    tenantId: activeTenant.tenant_id,
+    alertId: request.alertId,
+  });
+  if (!existing) {
+    return mapNotFound(request.alertId);
+  }
+  if (existing.tenant_id !== activeTenant.tenant_id) {
+    return mapCrossTenant(request.alertId);
+  }
+  if (normalizeOwner(existing.owner_id) !== null) {
+    return {
+      ok: false,
+      status: 409,
+      error: {
+        code: "AlertAlreadyClaimed",
+        message: `alert ${request.alertId} is already claimed`,
+      },
+    };
+  }
+
+  const claimed = await claimAlert({
+    tenantId: activeTenant.tenant_id,
+    alertId: request.alertId,
+    ownerId: request.actorUserId,
+    expectedOwnerId: null,
+  });
+  if (!claimed) {
+    return {
+      ok: false,
+      status: 409,
+      error: {
+        code: "AlertClaimConflict",
+        message: `alert ${request.alertId} was claimed by another analyst`,
+      },
+    };
+  }
+
+  return {
+    ok: true,
+    activeTenantId: activeTenant.tenant_id,
+    item: {
+      alert_id: claimed.alert_id,
+      owner_id: request.actorUserId,
+      status: normalizeStatus(claimed.status),
+    },
+  };
+}
+
+export async function handleAlertQueueStatusUpdateRequest(
+  request: AlertQueueStatusUpdateRequest,
+  fetchDetail: AlertQueueDetailFetcher,
+  updateStatus: AlertQueueStatusMutator,
+): Promise<AlertQueueStatusUpdateResult> {
+  const activeTenant = withActiveTenant(request);
+  if ("ok" in activeTenant && activeTenant.ok === false) {
+    return activeTenant;
+  }
+  if (!isAlertStatus(request.status)) {
+    return {
+      ok: false,
+      status: 400,
+      error: {
+        code: "InvalidAlertStatus",
+        message: `status must be one of ${ALERT_STATUS_VALUES.join(", ")}`,
+      },
+    };
+  }
+
+  const existing = await fetchDetail({
+    tenantId: activeTenant.tenant_id,
+    alertId: request.alertId,
+  });
+  if (!existing) {
+    return mapNotFound(request.alertId);
+  }
+  if (existing.tenant_id !== activeTenant.tenant_id) {
+    return mapCrossTenant(request.alertId);
+  }
+
+  const updated = await updateStatus({
+    tenantId: activeTenant.tenant_id,
+    alertId: request.alertId,
+    status: request.status,
+  });
+  if (!updated) {
+    return {
+      ok: false,
+      status: 409,
+      error: {
+        code: "AlertStatusConflict",
+        message: `alert ${request.alertId} status update conflicted with another write`,
+      },
+    };
+  }
+
+  return {
+    ok: true,
+    activeTenantId: activeTenant.tenant_id,
+    item: {
+      alert_id: updated.alert_id,
+      status: normalizeStatus(updated.status ?? request.status),
+    },
   };
 }

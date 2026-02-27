@@ -6,7 +6,9 @@ import {
 } from "../src/alerts/triage-priority";
 import {
   AlertQueueRecord,
+  handleAlertQueueClaimRequest,
   handleAlertQueueListRequest,
+  handleAlertQueueStatusUpdateRequest,
 } from "../src/routes/alert-queue";
 import { QueryTenantMembership } from "../src/tenant-context";
 
@@ -231,5 +233,115 @@ describe("alert queue tenant filter cursor behavior", () => {
 
     expect(pageTwo.items.map((item) => item.alert_id)).toEqual(["alert-002"]);
     expect(pageTwo.nextCursor).toBeNull();
+  });
+});
+
+describe("alert queue claim status conflict behavior", () => {
+  it("requires alerts to be unassigned before claim and returns deterministic conflict", async () => {
+    const alreadyClaimed = await handleAlertQueueClaimRequest(
+      {
+        memberships: queueMemberships(),
+        requestedTenantId: "tenant-alpha",
+        actorUserId: "analyst-1",
+        alertId: "alert-002",
+      },
+      async () => queueFixtures().find((item) => item.alert_id === "alert-002") ?? null,
+      async () => null,
+    );
+
+    expect(alreadyClaimed).toEqual({
+      ok: false,
+      status: 409,
+      error: {
+        code: "AlertAlreadyClaimed",
+        message: "alert alert-002 is already claimed",
+      },
+    });
+
+    const raceConflict = await handleAlertQueueClaimRequest(
+      {
+        memberships: queueMemberships(),
+        requestedTenantId: "tenant-alpha",
+        actorUserId: "analyst-1",
+        alertId: "alert-001",
+      },
+      async () => queueFixtures().find((item) => item.alert_id === "alert-001") ?? null,
+      async () => null,
+    );
+
+    expect(raceConflict).toEqual({
+      ok: false,
+      status: 409,
+      error: {
+        code: "AlertClaimConflict",
+        message: "alert alert-001 was claimed by another analyst",
+      },
+    });
+
+    const claimed = await handleAlertQueueClaimRequest(
+      {
+        memberships: queueMemberships(),
+        requestedTenantId: "tenant-alpha",
+        actorUserId: "analyst-1",
+        alertId: "alert-001",
+      },
+      async () => queueFixtures().find((item) => item.alert_id === "alert-001") ?? null,
+      async (input) => ({
+        ...(queueFixtures().find((item) => item.alert_id === input.alertId) as AlertQueueRecord),
+        owner_id: input.ownerId,
+      }),
+    );
+
+    expect(claimed.ok).toBe(true);
+    if (!claimed.ok) {
+      throw new Error(`unexpected claim error: ${claimed.error.code}`);
+    }
+    expect(claimed.item).toEqual({
+      alert_id: "alert-001",
+      owner_id: "analyst-1",
+      status: "new",
+    });
+  });
+
+  it("enforces fixed status enum and conflict-safe queue status update", async () => {
+    const invalid = await handleAlertQueueStatusUpdateRequest(
+      {
+        memberships: queueMemberships(),
+        requestedTenantId: "tenant-alpha",
+        alertId: "alert-001",
+        status: "closed",
+      },
+      async () => queueFixtures()[0],
+      async () => queueFixtures()[0],
+    );
+
+    expect(invalid).toEqual({
+      ok: false,
+      status: 400,
+      error: {
+        code: "InvalidAlertStatus",
+        message: "status must be one of new, in_progress, escalated, resolved, false_positive",
+      },
+    });
+
+    const conflict = await handleAlertQueueStatusUpdateRequest(
+      {
+        memberships: queueMemberships(),
+        requestedTenantId: "tenant-alpha",
+        alertId: "alert-001",
+        status: "resolved",
+      },
+      async () => queueFixtures()[0],
+      async () => null,
+    );
+
+    expect(conflict).toEqual({
+      ok: false,
+      status: 409,
+      error: {
+        code: "AlertStatusConflict",
+        message: "alert alert-001 status update conflicted with another write",
+      },
+    });
   });
 });

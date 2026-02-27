@@ -6,9 +6,11 @@ import {
   mapAlertEvidence,
 } from "../src/alerts/alert-evidence";
 import {
+  AlertStatus,
   PersistedCorrelationAlertRecord,
   handleAlertDetailRequest,
   handleAlertListRequest,
+  handleAlertStatusUpdateRequest,
 } from "../src/routes/alerts";
 import { QueryTenantMembership } from "../src/tenant-context";
 
@@ -308,6 +310,68 @@ describe("alerts routes", () => {
       error: {
         code: "TenantAccessDenied",
         message: "alert alert-100 is outside active tenant scope",
+      },
+    });
+  });
+
+  it("enforces fixed status enum and conflict-safe detail status updates", async () => {
+    const invalidStatus = await handleAlertStatusUpdateRequest(
+      {
+        memberships: memberships(),
+        requestedTenantId: "tenant-alpha",
+        alertId: "alert-100",
+        status: "closed",
+      },
+      async () => sampleAlert(),
+      async () => sampleAlert(),
+    );
+    expect(invalidStatus).toEqual({
+      ok: false,
+      status: 400,
+      error: {
+        code: "InvalidAlertStatus",
+        message: "status must be one of new, in_progress, escalated, resolved, false_positive",
+      },
+    });
+
+    const updated = await handleAlertStatusUpdateRequest(
+      {
+        memberships: memberships(),
+        requestedTenantId: "tenant-alpha",
+        alertId: "alert-100",
+        status: "resolved",
+      },
+      async () => sampleAlert(),
+      async (input) => ({
+        ...sampleAlert(),
+        status: input.status as AlertStatus,
+      }),
+    );
+    expect(updated.ok).toBe(true);
+    if (!updated.ok) {
+      throw new Error(`unexpected update error: ${updated.error.code}`);
+    }
+    expect(updated.item).toEqual({
+      alert_id: "alert-100",
+      status: "resolved",
+    });
+
+    const conflict = await handleAlertStatusUpdateRequest(
+      {
+        memberships: memberships(),
+        requestedTenantId: "tenant-alpha",
+        alertId: "alert-100",
+        status: "escalated",
+      },
+      async () => sampleAlert(),
+      async () => null,
+    );
+    expect(conflict).toEqual({
+      ok: false,
+      status: 409,
+      error: {
+        code: "AlertStatusConflict",
+        message: "alert alert-100 status update conflicted with another write",
       },
     });
   });

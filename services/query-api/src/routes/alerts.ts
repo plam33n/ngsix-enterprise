@@ -11,6 +11,20 @@ import {
   buildAlertDetailContract,
 } from "../alerts/alert-evidence";
 
+export const ALERT_STATUS_VALUES = [
+  "new",
+  "in_progress",
+  "escalated",
+  "resolved",
+  "false_positive",
+] as const;
+
+export type AlertStatus = (typeof ALERT_STATUS_VALUES)[number];
+
+export function isAlertStatus(value: string): value is AlertStatus {
+  return ALERT_STATUS_VALUES.includes(value as AlertStatus);
+}
+
 export interface PersistedCorrelationAlertRecord {
   alert_id: string;
   tenant_id: string;
@@ -22,6 +36,9 @@ export interface PersistedCorrelationAlertRecord {
   evaluated_at: string;
   created_at: string;
   severity: number;
+  owner_id?: string | null;
+  status?: AlertStatus;
+  dedupe_count?: number;
   explain?: {
     matched_conditions?: MatchedCondition[];
     sequence_steps?: SequenceStepMatch[];
@@ -50,6 +67,14 @@ export interface AlertDetailRequest {
   alertId: string;
 }
 
+export interface AlertStatusUpdateRequest {
+  memberships: ResolveActiveTenantInput["memberships"];
+  requestedTenantId?: string | null;
+  lastUsedTenantId?: string | null;
+  alertId: string;
+  status: string;
+}
+
 export interface AlertListData {
   items: PersistedCorrelationAlertRecord[];
   nextCursor: string | null;
@@ -59,12 +84,23 @@ export type AlertListFetcher = (input: AlertListQueryInput) => Promise<AlertList
 export type AlertDetailFetcher = (
   input: { tenantId: string; alertId: string },
 ) => Promise<PersistedCorrelationAlertRecord | null> | PersistedCorrelationAlertRecord | null;
+export type AlertStatusUpdateFetcher = (
+  input: { tenantId: string; alertId: string },
+) => Promise<PersistedCorrelationAlertRecord | null> | PersistedCorrelationAlertRecord | null;
+export type AlertStatusUpdater = (
+  input: { tenantId: string; alertId: string; status: AlertStatus },
+) => Promise<PersistedCorrelationAlertRecord | null> | PersistedCorrelationAlertRecord | null;
 
 export interface AlertRouteError {
   ok: false;
-  status: 400 | 403 | 404;
+  status: 400 | 403 | 404 | 409;
   error: {
-    code: "TenantContextRequired" | "TenantAccessDenied" | "AlertNotFound";
+    code:
+      | "TenantContextRequired"
+      | "TenantAccessDenied"
+      | "AlertNotFound"
+      | "InvalidAlertStatus"
+      | "AlertStatusConflict";
     message: string;
   };
 }
@@ -104,8 +140,18 @@ export interface AlertDetailRouteSuccess {
   item: AlertDetailContract;
 }
 
+export interface AlertStatusUpdateRouteSuccess {
+  ok: true;
+  activeTenantId: string;
+  item: {
+    alert_id: string;
+    status: AlertStatus;
+  };
+}
+
 export type AlertListRouteResult = AlertListRouteSuccess | AlertRouteError;
 export type AlertDetailRouteResult = AlertDetailRouteSuccess | AlertRouteError;
+export type AlertStatusUpdateRouteResult = AlertStatusUpdateRouteSuccess | AlertRouteError;
 
 function mapActiveTenantError(error: ActiveTenantContextError): AlertRouteError {
   if (error.code === "TENANT_CONTEXT_REQUIRED" || error.code === "NO_QUERYABLE_TENANTS") {
@@ -292,5 +338,87 @@ export async function handleAlertDetailRequest(
     ok: true,
     activeTenantId: activeTenant.tenant_id,
     item: toDetailContract(record),
+  };
+}
+
+export async function handleAlertStatusUpdateRequest(
+  request: AlertStatusUpdateRequest,
+  fetchDetail: AlertStatusUpdateFetcher,
+  updateStatus: AlertStatusUpdater,
+): Promise<AlertStatusUpdateRouteResult> {
+  let activeTenant: ReturnType<typeof resolveActiveTenantContext>;
+  try {
+    activeTenant = resolveActiveTenantContext({
+      memberships: request.memberships,
+      requestedTenantId: request.requestedTenantId,
+      lastUsedTenantId: request.lastUsedTenantId,
+    });
+  } catch (error) {
+    if (error instanceof ActiveTenantContextError) {
+      return mapActiveTenantError(error);
+    }
+    throw error;
+  }
+
+  if (!isAlertStatus(request.status)) {
+    return {
+      ok: false,
+      status: 400,
+      error: {
+        code: "InvalidAlertStatus",
+        message: `status must be one of ${ALERT_STATUS_VALUES.join(", ")}`,
+      },
+    };
+  }
+
+  const existing = await fetchDetail({
+    tenantId: activeTenant.tenant_id,
+    alertId: request.alertId,
+  });
+  if (!existing) {
+    return {
+      ok: false,
+      status: 404,
+      error: {
+        code: "AlertNotFound",
+        message: `alert ${request.alertId} was not found`,
+      },
+    };
+  }
+  if (existing.tenant_id !== activeTenant.tenant_id) {
+    return {
+      ok: false,
+      status: 403,
+      error: {
+        code: "TenantAccessDenied",
+        message: `alert ${request.alertId} is outside active tenant scope`,
+      },
+    };
+  }
+
+  const updated = await updateStatus({
+    tenantId: activeTenant.tenant_id,
+    alertId: request.alertId,
+    status: request.status,
+  });
+
+  if (!updated) {
+    return {
+      ok: false,
+      status: 409,
+      error: {
+        code: "AlertStatusConflict",
+        message: `alert ${request.alertId} status update conflicted with another write`,
+      },
+    };
+  }
+
+  return {
+    ok: true,
+    activeTenantId: activeTenant.tenant_id,
+    item: {
+      alert_id: updated.alert_id,
+      status: updated.status ?? request.status,
+    },
   };
 }
