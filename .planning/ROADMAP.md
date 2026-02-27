@@ -106,10 +106,13 @@ Plans:
   3. Analyst assigns cases, adds notes, and transitions status; team lead can escalate across support tiers.
   4. Analyst requests AI incident summary and receives a grounded summary tied to case evidence.
   5. Analyst receives AI next-step suggestions where each suggestion references supporting events/artifacts.
-**Plans**: TBD
+**Plans**: 4 plans
 
 Plans:
-- [ ] 05-01: Alert queue, case model, escalation flow, and evidence-grounded AI assist
+- [ ] 05-01-PLAN.md - Case workflow foundation (schema, transition guards, and append-only timeline stores)
+- [ ] 05-02-PLAN.md - Prioritized alert queue, tenant-scoped filters, and explicit claim/status mutations
+- [ ] 05-03-PLAN.md - Alert-to-case conversion, case lifecycle routes, and analyst/team-lead workflow UI
+- [ ] 05-04-PLAN.md - Evidence-grounded AI summary/suggestions with versioned citations and UI diff view
 
 ### Phase 6: Reliability & Compliance Hardening
 **Goal**: Platform behavior is measurable and auditable under target load and compliance expectations.
