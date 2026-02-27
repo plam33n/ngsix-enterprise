@@ -93,7 +93,7 @@ describe("tenant filter enforcement", () => {
     expect(scoped.query).toEqual({
       bool: {
         must: [{ match: { message: "failed login" } }],
-        filter: [{ term: { tenant_id: "tenant-alpha" } }],
+        filter: [{ term: { tenantId: "tenant-alpha" } }],
       },
     });
   });
@@ -158,7 +158,18 @@ describe("tenant filter enforcement", () => {
       query: {
         bool: {
           must: [{ match_all: {} }],
-          filter: [{ term: { tenant_id: "tenant-alpha" } }],
+          filter: [
+            {
+              range: {
+                time: {
+                  gte: expect.any(String),
+                  lte: expect.any(String),
+                  format: "strict_date_optional_time",
+                },
+              },
+            },
+            { term: { tenantId: "tenant-alpha" } },
+          ],
         },
       },
     });
