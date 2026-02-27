@@ -17,7 +17,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 3: Search & Investigation Experience** - Deliver tenant-safe search, pivots, and personalized investigation UX. (completed 2026-02-27)
 - [x] **Phase 4: Detection & Correlation Engine** - Enable event-time correlation, dedupe/suppression, and explainable alerts. (completed 2026-02-27)
 - [x] **Phase 5: Alert Triage, Case Workflow & AI Assist** - Operationalize alert queue, case lifecycle, and grounded AI guidance. (completed 2026-02-27)
-- [ ] **Phase 6: Reliability & Compliance Hardening** - Validate SLOs, loss visibility, and ISO 27001-aligned evidence posture.
+- [x] **Phase 6: Reliability & Compliance Hardening** - Validate SLOs, loss visibility, and ISO 27001-aligned evidence posture. (completed 2026-02-27)
 
 ## Phase Details
 
@@ -141,7 +141,7 @@ Phases execute in numeric order: 1 -> 1.1 -> 1.2 -> 2 -> 2.1 -> 3
 | 3. Search & Investigation Experience | 4/4 | Complete    | 2026-02-27 |
 | 4. Detection & Correlation Engine | 4/4 | Complete    | 2026-02-27 |
 | 5. Alert Triage, Case Workflow & AI Assist | 6/6 | Complete    | 2026-02-27 |
-| 6. Reliability & Compliance Hardening | 2/3 | In Progress |  |
+| 6. Reliability & Compliance Hardening | 3/3 | Complete   | 2026-02-27 |
 
 ---
 *Last updated: 2026-02-27 after Phase 06 Plan 02 completion*

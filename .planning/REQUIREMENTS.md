@@ -53,7 +53,7 @@
 
 - [x] **OPS-01**: Operator can monitor ingestion completeness and pipeline loss by tenant/source.
 - [x] **OPS-02**: Operator can monitor alerting/correlation latency SLOs at target load.
-- [ ] **OPS-03**: Platform can retain and export audit-relevant records aligned to ISO 27001 controls.
+- [x] **OPS-03**: Platform can retain and export audit-relevant records aligned to ISO 27001 controls.
 
 ## v2 Requirements
 
@@ -114,7 +114,7 @@
 | AI-03 | Phase 5: Alert Triage, Case Workflow & AI Assist | Complete |
 | OPS-01 | Phase 6: Reliability & Compliance Hardening | Complete |
 | OPS-02 | Phase 6: Reliability & Compliance Hardening | Complete |
-| OPS-03 | Phase 6: Reliability & Compliance Hardening | Pending |
+| OPS-03 | Phase 6: Reliability & Compliance Hardening | Complete |
 
 **Coverage:**
 - v1 requirements: 29 total
