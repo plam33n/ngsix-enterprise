@@ -1,0 +1,28 @@
+{
+  "datasetVersion": "phase8-v1",
+  "description": "Deterministic local runtime seed contract for Phase 8.",
+  "coverage": {
+    "tenants": ["tenant-alpha", "tenant-bravo"],
+    "ingest": {
+      "normalEvents": "Included",
+      "dlqEvents": "Included"
+    },
+    "alerts": "Included",
+    "cases": "Included",
+    "aiOutputs": "Included",
+    "auditEvidence": "Included"
+  },
+  "contracts": {
+    "deterministic": true,
+    "requiresFullReset": true,
+    "seedOrder": [
+      "tenants",
+      "ingest-normal",
+      "ingest-dlq",
+      "alerts",
+      "cases",
+      "ai-outputs",
+      "audit-evidence"
+    ]
+  }
+}

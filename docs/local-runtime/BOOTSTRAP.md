@@ -37,5 +37,15 @@ powershell -ExecutionPolicy Bypass -File infra/scripts/dev-up.ps1 -ValidateOnly
 powershell -ExecutionPolicy Bypass -File infra/scripts/dev-reset.ps1
 ```
 
-Reset details and fixture versioning are defined in:
+Validation-only reset contract check:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File infra/scripts/dev-reset.ps1 -ValidateOnly
+```
+
+Reset output metadata is stamped to:
+- `infra/fixtures/phase8-v1/runs/latest-run.json`
+- `infra/fixtures/phase8-v1/runs/run-<timestamp>.json`
+
+Fixture version contract source:
 - `infra/fixtures/phase8-v1/seed-manifest.json`
