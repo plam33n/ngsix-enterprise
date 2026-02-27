@@ -1,4 +1,11 @@
 import { EvidenceRef } from "../../../../../services/case-service/src/domain/evidence-ref";
+import { CaseTimelineEvent } from "../../../../../services/case-service/src/store/case-timeline-store";
+import {
+  CaseApiClient,
+  CaseApiErrorEnvelope,
+  CaseCommandItem,
+  createCaseApiClient,
+} from "./case-api-client";
 
 export const CASE_WORKFLOW_STATUSES = [
   "open",
@@ -23,7 +30,8 @@ export class CaseWorkflowError extends Error {
   constructor(
     readonly code:
       | "CASE_WORKFLOW_STATUS_INVALID_TRANSITION"
-      | "CASE_WORKFLOW_ESCALATION_FIELDS_REQUIRED",
+      | "CASE_WORKFLOW_ESCALATION_FIELDS_REQUIRED"
+      | "CASE_WORKFLOW_REQUEST_FAILED",
     message: string,
   ) {
     super(message);
@@ -69,6 +77,7 @@ export interface CaseWorkflowState {
   tenantId: string;
   caseId: string;
   alertId: string | null;
+  version: number;
   status: CaseWorkflowStatus;
   ownerUserId: string | null;
   timeline: CaseWorkflowTimelineEntry[];
@@ -86,46 +95,81 @@ export interface CaseWorkflowViewModel {
   }>;
 }
 
-function assertStatusTransition(
-  current: CaseWorkflowStatus,
-  next: CaseWorkflowStatus,
-): void {
-  const transitions: Record<CaseWorkflowStatus, CaseWorkflowStatus[]> = {
-    open: ["investigating", "waiting_external", "escalated", "closed"],
-    investigating: ["waiting_external", "escalated", "closed"],
-    waiting_external: ["investigating", "escalated", "closed"],
-    escalated: ["investigating", "waiting_external", "closed"],
-    closed: [],
-  };
-  if (current === next) {
-    return;
+function createWorkflowError(error: CaseApiErrorEnvelope): CaseWorkflowError {
+  if (error.error.code === "CaseStatusTransitionInvalid") {
+    return new CaseWorkflowError("CASE_WORKFLOW_STATUS_INVALID_TRANSITION", error.error.message);
   }
-  if (!transitions[current].includes(next)) {
-    throw new CaseWorkflowError(
-      "CASE_WORKFLOW_STATUS_INVALID_TRANSITION",
-      `Cannot transition case from ${current} to ${next}`,
-    );
+  if (
+    error.error.code === "CaseEscalationInvalid" ||
+    (error.error.code === "CaseValidationFailed" && error.error.message.includes("required"))
+  ) {
+    return new CaseWorkflowError("CASE_WORKFLOW_ESCALATION_FIELDS_REQUIRED", error.error.message);
   }
+  return new CaseWorkflowError(
+    "CASE_WORKFLOW_REQUEST_FAILED",
+    `${error.error.code}: ${error.error.message}`,
+  );
 }
 
-function normalizeNonEmpty(value: string, field: string): string {
-  const normalized = value.trim();
-  if (!normalized) {
-    throw new CaseWorkflowError(
-      "CASE_WORKFLOW_ESCALATION_FIELDS_REQUIRED",
-      `${field} is required for escalation`,
-    );
+function mapTimelineEvent(event: CaseTimelineEvent): CaseWorkflowTimelineEntry | null {
+  if (event.eventType === "case_assigned") {
+    return {
+      eventType: "assigned",
+      occurredAt: event.occurredAt,
+      actorUserId: event.actorUserId,
+      assignedToUserId: event.assignedToUserId,
+    };
   }
-  return normalized;
+  if (event.eventType === "case_note_added") {
+    return {
+      eventType: "note_added",
+      occurredAt: event.occurredAt,
+      actorUserId: event.actorUserId,
+      noteBody: event.noteBody,
+    };
+  }
+  if (event.eventType === "case_status_changed") {
+    return {
+      eventType: "status_changed",
+      occurredAt: event.occurredAt,
+      actorUserId: event.actorUserId,
+      from: event.statusFrom,
+      to: event.statusTo,
+    };
+  }
+  if (event.eventType === "case_escalated") {
+    return {
+      eventType: "escalated",
+      occurredAt: event.occurredAt,
+      actorUserId: event.actorUserId,
+      escalation: {
+        reason: event.escalation.reason,
+        targetSeverity: event.escalation.targetSeverity,
+        destination: {
+          owner: event.escalation.destination.owner,
+          tier: event.escalation.destination.tier,
+        },
+      },
+    };
+  }
+  return null;
 }
 
-function appendTimelineEntry(
+function applyCaseCommandItem(
   state: CaseWorkflowState,
-  entry: CaseWorkflowTimelineEntry,
+  item: CaseCommandItem,
 ): CaseWorkflowState {
+  const persistedTimeline = item.timeline
+    .map((entry) => mapTimelineEvent(entry))
+    .filter((entry): entry is CaseWorkflowTimelineEntry => entry !== null);
+  const conversionEvents = state.timeline.filter((entry) => entry.eventType === "converted_from_alert");
+
   return {
     ...state,
-    timeline: [...state.timeline, entry],
+    status: item.case.status,
+    ownerUserId: item.case.ownerUserId,
+    version: item.case.version,
+    timeline: [...conversionEvents, ...persistedTimeline],
   };
 }
 
@@ -137,13 +181,14 @@ export function createCaseWorkflowState(input: {
     tenantId: input.tenantId,
     caseId: input.caseId,
     alertId: null,
+    version: 0,
     status: "open",
     ownerUserId: null,
     timeline: [],
   };
 }
 
-export function convertAlertToCaseWorkflow(
+export async function convertAlertToCaseWorkflow(
   state: CaseWorkflowState,
   input: {
     actorUserId: string;
@@ -151,115 +196,127 @@ export function convertAlertToCaseWorkflow(
     occurredAt: string;
     evidenceRefs: EvidenceRef[];
   },
-): CaseWorkflowState {
-  return appendTimelineEntry(
-    {
-      ...state,
-      alertId: input.alertId,
-    },
-    {
-      eventType: "converted_from_alert",
-      occurredAt: input.occurredAt,
-      actorUserId: input.actorUserId,
-      alertId: input.alertId,
-      evidenceRefs: input.evidenceRefs.map((ref) => ({ ...ref })),
-    },
-  );
+  apiClient: CaseApiClient = createCaseApiClient(),
+): Promise<CaseWorkflowState> {
+  const result = await apiClient.convertAlertToCase({
+    tenantId: state.tenantId,
+    alertId: input.alertId,
+    actorUserId: input.actorUserId,
+  });
+  if (!result.ok) {
+    throw createWorkflowError(result);
+  }
+  return {
+    ...state,
+    caseId: result.item.caseId,
+    alertId: input.alertId,
+    version: 1,
+    timeline: [
+      ...state.timeline,
+      {
+        eventType: "converted_from_alert",
+        occurredAt: input.occurredAt,
+        actorUserId: input.actorUserId,
+        alertId: input.alertId,
+        evidenceRefs: input.evidenceRefs.map((ref) => ({ ...ref })),
+      },
+    ],
+  };
 }
 
-export function assignCaseOwnerWorkflow(
+export async function assignCaseOwnerWorkflow(
   state: CaseWorkflowState,
   input: {
     actorUserId: string;
     assignedToUserId: string;
-    occurredAt: string;
+    expectedVersion?: number;
   },
-): CaseWorkflowState {
-  return appendTimelineEntry(
-    {
-      ...state,
-      ownerUserId: input.assignedToUserId,
-    },
-    {
-      eventType: "assigned",
-      occurredAt: input.occurredAt,
-      actorUserId: input.actorUserId,
-      assignedToUserId: input.assignedToUserId,
-    },
-  );
+  apiClient: CaseApiClient = createCaseApiClient(),
+): Promise<CaseWorkflowState> {
+  const result = await apiClient.assignCase({
+    tenantId: state.tenantId,
+    caseId: state.caseId,
+    expectedVersion: input.expectedVersion ?? state.version,
+    actorUserId: input.actorUserId,
+    assignedToUserId: input.assignedToUserId,
+  });
+  if (!result.ok) {
+    throw createWorkflowError(result);
+  }
+  return applyCaseCommandItem(state, result.item);
 }
 
-export function addCaseNoteWorkflow(
+export async function addCaseNoteWorkflow(
   state: CaseWorkflowState,
   input: {
     actorUserId: string;
     noteBody: string;
-    occurredAt: string;
+    expectedVersion?: number;
   },
-): CaseWorkflowState {
-  return appendTimelineEntry(state, {
-    eventType: "note_added",
-    occurredAt: input.occurredAt,
+  apiClient: CaseApiClient = createCaseApiClient(),
+): Promise<CaseWorkflowState> {
+  const result = await apiClient.addCaseNote({
+    tenantId: state.tenantId,
+    caseId: state.caseId,
+    expectedVersion: input.expectedVersion ?? state.version,
     actorUserId: input.actorUserId,
     noteBody: input.noteBody,
   });
+  if (!result.ok) {
+    throw createWorkflowError(result);
+  }
+  return applyCaseCommandItem(state, result.item);
 }
 
-export function transitionCaseStatusWorkflow(
+export async function transitionCaseStatusWorkflow(
   state: CaseWorkflowState,
   input: {
     actorUserId: string;
     nextStatus: CaseWorkflowStatus;
-    occurredAt: string;
+    expectedVersion?: number;
   },
-): CaseWorkflowState {
-  assertStatusTransition(state.status, input.nextStatus);
-  return appendTimelineEntry(
-    {
-      ...state,
-      status: input.nextStatus,
-    },
-    {
-      eventType: "status_changed",
-      occurredAt: input.occurredAt,
-      actorUserId: input.actorUserId,
-      from: state.status,
-      to: input.nextStatus,
-    },
-  );
+  apiClient: CaseApiClient = createCaseApiClient(),
+): Promise<CaseWorkflowState> {
+  const result = await apiClient.transitionCaseStatus({
+    tenantId: state.tenantId,
+    caseId: state.caseId,
+    expectedVersion: input.expectedVersion ?? state.version,
+    actorUserId: input.actorUserId,
+    nextStatus: input.nextStatus,
+  });
+  if (!result.ok) {
+    throw createWorkflowError(result);
+  }
+  return applyCaseCommandItem(state, result.item);
 }
 
-export function escalateCaseWorkflow(
+export async function escalateCaseWorkflow(
   state: CaseWorkflowState,
   input: {
     actorUserId: string;
-    occurredAt: string;
+    expectedVersion?: number;
     escalation: CaseEscalationInput;
   },
-): CaseWorkflowState {
-  const reason = normalizeNonEmpty(input.escalation.reason, "reason");
-  const destinationOwner = normalizeNonEmpty(input.escalation.destination.owner, "destination.owner");
-  const destinationTier = normalizeNonEmpty(input.escalation.destination.tier, "destination.tier");
-
-  const next = transitionCaseStatusWorkflow(state, {
-    actorUserId: input.actorUserId,
-    nextStatus: "escalated",
-    occurredAt: input.occurredAt,
-  });
-
-  return appendTimelineEntry(next, {
-    eventType: "escalated",
-    occurredAt: input.occurredAt,
+  apiClient: CaseApiClient = createCaseApiClient(),
+): Promise<CaseWorkflowState> {
+  const result = await apiClient.escalateCase({
+    tenantId: state.tenantId,
+    caseId: state.caseId,
+    expectedVersion: input.expectedVersion ?? state.version,
     actorUserId: input.actorUserId,
     escalation: {
-      reason,
+      reason: input.escalation.reason,
       targetSeverity: input.escalation.targetSeverity,
       destination: {
-        owner: destinationOwner,
-        tier: destinationTier,
+        owner: input.escalation.destination.owner,
+        tier: input.escalation.destination.tier,
       },
     },
   });
+  if (!result.ok) {
+    throw createWorkflowError(result);
+  }
+  return applyCaseCommandItem(state, result.item);
 }
 
 export function buildCaseWorkflowViewModel(state: CaseWorkflowState): CaseWorkflowViewModel {
