@@ -5,6 +5,77 @@ import {
   buildEvidenceDeepLink,
   mapAlertEvidence,
 } from "../src/alerts/alert-evidence";
+import {
+  PersistedCorrelationAlertRecord,
+  handleAlertDetailRequest,
+  handleAlertListRequest,
+} from "../src/routes/alerts";
+import { QueryTenantMembership } from "../src/tenant-context";
+
+function memberships(): QueryTenantMembership[] {
+  return [
+    { tenant_id: "tenant-alpha", role: "analyst", state: "active" },
+    { tenant_id: "tenant-bravo", role: "analyst", state: "suspended" },
+  ];
+}
+
+function sampleAlert(): PersistedCorrelationAlertRecord {
+  return {
+    alert_id: "alert-100",
+    tenant_id: "tenant-alpha",
+    rule_id: "rule-7",
+    rule_pack: "pack-default",
+    rule_version: 3,
+    correlation_run_id: "run-77",
+    evaluated_at: "2026-02-27T00:10:00.000Z",
+    created_at: "2026-02-27T00:10:03.000Z",
+    severity: 3,
+    explain: {
+      matched_conditions: [
+        {
+          field: "event.category",
+          operator: "equals",
+          expected: "authentication",
+          actual: "authentication",
+        },
+      ],
+      sequence_steps: [
+        {
+          step: 1,
+          description: "Repeated failed authentication events detected",
+          matched_event_ids: ["evt-1", "evt-2"],
+        },
+      ],
+    },
+    evidence_events: [
+      {
+        event_id: "evt-1",
+        timestamp: "2026-02-27T00:09:59.000Z",
+        entity: {
+          type: "user",
+          id: "alice@example.com",
+          label: "alice@example.com",
+        },
+        summary: "Failed authentication",
+        details: {
+          source: "vpn",
+        },
+      },
+      {
+        event_id: "evt-2",
+        timestamp: "2026-02-27T00:10:01.000Z",
+        entity: {
+          type: "host",
+          id: "ws-7",
+        },
+        summary: "Process launch after failed auth",
+        details: {
+          process_name: "powershell.exe",
+        },
+      },
+    ],
+  };
+}
 
 describe("alerts explainability and evidence contracts", () => {
   it("builds explain payload with required metadata and deterministic sequence summary", () => {
@@ -123,6 +194,120 @@ describe("alerts explainability and evidence contracts", () => {
           process_name: "powershell.exe",
           user: "alice",
         },
+      },
+    });
+  });
+});
+
+describe("alerts routes", () => {
+  it("returns alert list contracts with explainability metadata and evidence count", async () => {
+    const result = await handleAlertListRequest(
+      {
+        memberships: memberships(),
+        requestedTenantId: "tenant-alpha",
+        limit: 10,
+      },
+      async () => ({
+        items: [sampleAlert()],
+        nextCursor: "cursor-2",
+      }),
+    );
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) {
+      throw new Error(`unexpected route error: ${result.error.code}`);
+    }
+
+    expect(result.activeTenantId).toBe("tenant-alpha");
+    expect(result.nextCursor).toBe("cursor-2");
+    expect(result.items).toEqual([
+      {
+        alert_id: "alert-100",
+        tenant_id: "tenant-alpha",
+        rule_id: "rule-7",
+        severity: 3,
+        created_at: "2026-02-27T00:10:03.000Z",
+        metadata: {
+          rule_pack: "pack-default",
+          rule_version: 3,
+          correlation_run_id: "run-77",
+          evaluated_at: "2026-02-27T00:10:00.000Z",
+        },
+        explain_summary: "Step 1: Repeated failed authentication events detected",
+        evidence_count: 2,
+      },
+    ]);
+  });
+
+  it("returns alert detail with compact evidence and tenant-scoped deep links", async () => {
+    const result = await handleAlertDetailRequest(
+      {
+        memberships: memberships(),
+        requestedTenantId: "tenant-alpha",
+        alertId: "alert-100",
+      },
+      async () => sampleAlert(),
+    );
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) {
+      throw new Error(`unexpected route error: ${result.error.code}`);
+    }
+
+    expect(result.item.metadata).toEqual({
+      rule_pack: "pack-default",
+      rule_version: 3,
+      correlation_run_id: "run-77",
+      evaluated_at: "2026-02-27T00:10:00.000Z",
+    });
+    expect(result.item.explain.sequence_steps[0]).toEqual({
+      step: 1,
+      description: "Repeated failed authentication events detected",
+      matched_event_ids: ["evt-1", "evt-2"],
+    });
+    expect(result.item.evidence.default_view).toBe("compact");
+    expect(result.item.evidence.items[0].deep_link).toContain("tenantId=tenant-alpha");
+    expect(result.item.evidence.items[0].deep_link).toContain("eventIds=evt-1");
+  });
+
+  it("returns deterministic tenant-context and tenant-scope errors", async () => {
+    const missingContext = await handleAlertListRequest(
+      {
+        memberships: memberships(),
+        requestedTenantId: null,
+        lastUsedTenantId: null,
+      },
+      async () => ({
+        items: [sampleAlert()],
+        nextCursor: null,
+      }),
+    );
+    expect(missingContext).toEqual({
+      ok: false,
+      status: 400,
+      error: {
+        code: "TenantContextRequired",
+        message: "active tenant context is required for alert requests",
+      },
+    });
+
+    const crossTenant = await handleAlertDetailRequest(
+      {
+        memberships: memberships(),
+        requestedTenantId: "tenant-alpha",
+        alertId: "alert-100",
+      },
+      async () => ({
+        ...sampleAlert(),
+        tenant_id: "tenant-bravo",
+      }),
+    );
+    expect(crossTenant).toEqual({
+      ok: false,
+      status: 403,
+      error: {
+        code: "TenantAccessDenied",
+        message: "alert alert-100 is outside active tenant scope",
       },
     });
   });
