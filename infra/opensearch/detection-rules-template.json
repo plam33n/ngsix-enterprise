@@ -1,0 +1,39 @@
+{
+  "index_patterns": ["detection-rules-v1-*"],
+  "template": {
+    "settings": {
+      "number_of_shards": 1,
+      "number_of_replicas": 1
+    },
+    "mappings": {
+      "dynamic": "strict",
+      "properties": {
+        "tenant_id": { "type": "keyword" },
+        "rule_id": { "type": "keyword" },
+        "rule_pack_id": { "type": "keyword" },
+        "version": { "type": "integer" },
+        "created_by": { "type": "keyword" },
+        "created_at": { "type": "date" },
+        "activated_at": { "type": "date" },
+        "deactivated_at": { "type": "date" },
+        "active_pointer": {
+          "properties": {
+            "version": { "type": "integer" },
+            "seq_no": { "type": "long" },
+            "primary_term": { "type": "long" },
+            "updated_by": { "type": "keyword" },
+            "updated_at": { "type": "date" }
+          }
+        },
+        "definition": {
+          "type": "object",
+          "dynamic": true
+        }
+      }
+    }
+  },
+  "priority": 140,
+  "_meta": {
+    "description": "Detection rule and rule-pack versions with immutable metadata and active pointers."
+  }
+}
