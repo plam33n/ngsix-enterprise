@@ -4,17 +4,17 @@ milestone: v1.0
 milestone_name: milestone
 current_phase: 5
 current_phase_name: Alert Triage, Case Workflow & AI Assist
-current_plan: "02"
-status: in_progress
-stopped_at: Completed 05-01-PLAN.md
-last_updated: "2026-02-27T08:19:27.052Z"
+current_plan: 3
+status: executing
+stopped_at: Completed 05-alert-triage-case-workflow-ai-assist-02-PLAN.md
+last_updated: "2026-02-27T08:20:46.063Z"
 last_activity: 2026-02-27
 progress:
   total_phases: 6
   completed_phases: 4
   total_plans: 24
-  completed_plans: 21
-  percent: 88
+  completed_plans: 22
+  percent: 92
 ---
 
 
@@ -33,12 +33,12 @@ See: .planning/PROJECT.md (updated 2026-02-26)
 **Current Phase:** 5
 **Current Phase Name:** Alert Triage, Case Workflow & AI Assist
 **Total Phases:** 6
-**Current Plan:** 02
+**Current Plan:** 3
 **Total Plans in Phase:** 4
-**Status:** In progress
+**Status:** Ready to execute
 **Last Activity:** 2026-02-27
 **Last Activity Description:** Completed Phase 05 Plan 01
-**Progress:** [█████████░] 88%
+**Progress:** [█████████░] 92%
 
 ## Performance Metrics
 
@@ -79,6 +79,7 @@ See: .planning/PROJECT.md (updated 2026-02-26)
 | Phase 04-detection-correlation-engine P03 | 5 min | 3 tasks | 7 files |
 | Phase 04-detection-correlation-engine P04 | 3 min | 3 tasks | 5 files |
 | Phase 05-alert-triage-case-workflow-ai-assist P01 | 3 min | 3 tasks | 6 files |
+| Phase 05-alert-triage-case-workflow-ai-assist P02 | 4 min | 3 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -147,6 +148,9 @@ Recent decisions affecting current work:
 - [Phase 05-alert-triage-case-workflow-ai-assist]: Case statuses are enforced by a fixed domain transition graph and stable CASE_STATUS_TRANSITION_INVALID error semantics.
 - [Phase 05-alert-triage-case-workflow-ai-assist]: Case writes use optimistic concurrency on head.version and always append immutable timeline events.
 - [Phase 05-alert-triage-case-workflow-ai-assist]: Escalation requires reason, targetSeverity, destination.owner, and destination.tier in both schema and domain validation.
+- [Phase 05-alert-triage-case-workflow-ai-assist]: Queue ranking uses weighted severity+recency+dedupe scoring with explicit defaults and deterministic tie-break tuple.
+- [Phase 05-alert-triage-case-workflow-ai-assist]: Claim mutations require unassigned owner precondition and return deterministic 409 conflict codes on races.
+- [Phase 05-alert-triage-case-workflow-ai-assist]: Queue and alert-detail update paths both enforce a shared fixed v1 alert status vocabulary.
 
 ### Pending Todos
 
@@ -158,7 +162,7 @@ None yet.
 
 ## Session Continuity
 
-**Last session:** 2026-02-27T08:19:27.052Z
-**Last Date:** 2026-02-27T08:19:27.052Z
-**Stopped At:** Completed 05-alert-triage-case-workflow-ai-assist-01-PLAN.md
-**Resume File:** .planning/phases/05-alert-triage-case-workflow-ai-assist/05-02-PLAN.md
+**Last session:** 2026-02-27T08:20:46.061Z
+**Last Date:** 2026-02-27T08:20:46.061Z
+**Stopped At:** Completed 05-alert-triage-case-workflow-ai-assist-02-PLAN.md
+**Resume File:** None
