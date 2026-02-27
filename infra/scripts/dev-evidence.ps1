@@ -68,8 +68,10 @@ function Test-Consistency {
     $issues += "STATE current_phase is not 8."
   }
 
-  if ($roadmapText -notmatch "Phase 8: Local Runtime Bootstrap & Release Hygiene.*2/2") {
-    $issues += "ROADMAP phase 8 progress row is not 2/2."
+  $roadmapPhaseChecked = $roadmapText -match "- \[x\] \*\*Phase 8: Local Runtime Bootstrap & Release Hygiene\*\*"
+  $roadmapProgressRowComplete = $roadmapText -match "\|\s*8\.\s*Local Runtime Bootstrap & Release Hygiene\s*\|\s*2/2\s*\|\s*Complete"
+  if (-not ($roadmapPhaseChecked -and $roadmapProgressRowComplete)) {
+    $issues += "ROADMAP phase 8 completion markers are inconsistent."
   }
 
   if ($requirementsText -notmatch "\[x\]\s+\*\*OPS-03\*\*") {
