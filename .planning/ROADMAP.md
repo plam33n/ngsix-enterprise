@@ -14,7 +14,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Tenant & Access Foundation** - Establish tenant model, RBAC, isolation enforcement, and audit baseline.
 - [x] **Phase 2: Ingestion & Normalization Foundation** - Build replayable ingest spine and canonical event mapping.
-- [ ] **Phase 3: Search & Investigation Experience** - Deliver tenant-safe search, pivots, and personalized investigation UX.
+- [x] **Phase 3: Search & Investigation Experience** - Deliver tenant-safe search, pivots, and personalized investigation UX. (completed 2026-02-27)
 - [ ] **Phase 4: Detection & Correlation Engine** - Enable event-time correlation, dedupe/suppression, and explainable alerts.
 - [ ] **Phase 5: Alert Triage, Case Workflow & AI Assist** - Operationalize alert queue, case lifecycle, and grounded AI guidance.
 - [ ] **Phase 6: Reliability & Compliance Hardening** - Validate SLOs, loss visibility, and ISO 27001-aligned evidence posture.
@@ -130,7 +130,7 @@ Phases execute in numeric order: 1 -> 1.1 -> 1.2 -> 2 -> 2.1 -> 3
 |-------|----------------|--------|-----------|
 | 1. Tenant & Access Foundation | 7/7 | Complete    | 2026-02-26 |
 | 2. Ingestion & Normalization Foundation | 5/5 | Complete    | 2026-02-26 |
-| 3. Search & Investigation Experience | 1/4 | In Progress | - |
+| 3. Search & Investigation Experience | 1/4 | Complete    | 2026-02-27 |
 | 4. Detection & Correlation Engine | 0/1 | Not started | - |
 | 5. Alert Triage, Case Workflow & AI Assist | 0/1 | Not started | - |
 | 6. Reliability & Compliance Hardening | 0/1 | Not started | - |
