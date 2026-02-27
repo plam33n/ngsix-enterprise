@@ -21,6 +21,18 @@
 - Meaning: shell response body did not include expected HTML marker.
 - Action: verify frontend runtime image/content and rerun bootstrap.
 
+### `SEARCH_BACKEND_UNAVAILABLE` / `SEARCH_TIMEOUT`
+- Meaning: Search API cannot reach OpenSearch or timed out.
+- Action: verify `opensearch` health, index availability, and query-api runtime logs; rerun search suites.
+
+### `SEARCH_QUERY_INVALID`
+- Meaning: KQL/Lucene parsing failed for submitted query.
+- Action: fix query syntax and confirm API error envelope includes deterministic parse details.
+
+### `TENANT_ACCESS_DENIED`
+- Meaning: request tenant is not authorized for current membership context.
+- Action: verify active tenant context and membership payload used by request path.
+
 ### `EVIDENCE BLOCKED`
 - Meaning: one or more closure gates failed.
 - Action: open `.planning/phases/08-local-runtime-bootstrap-release-hygiene/08-VERIFICATION.md` and resolve failed gate(s) before closure.
@@ -31,3 +43,4 @@ Release closure is blocked unless all gates are green:
 - stack-up gate
 - smoke gate
 - consistency gate (`ROADMAP`, `STATE`, `REQUIREMENTS`, `08-VERIFICATION`)
+- search productization gate (`10-VERIFICATION` + deterministic search suites)

@@ -2,6 +2,16 @@
 
 Use exactly one command path to bootstrap the local Phase 8 runtime.
 
+## Runtime Mode (After Phase 10)
+
+Current local runtime has two frontend tracks:
+- `web-runtime` container (`http://localhost:3000`) serves the Phase 8 validation shell used by bootstrap/smoke gates.
+- Productized Search E2E logic (Phase 10) lives in `apps/web/src` + `services/query-api/src` and is validated by deterministic test suites.
+
+This means:
+- `dev-up.ps1` + `dev-smoke.ps1` still validate stack readiness and shell reachability.
+- Product search behavior is verified through Phase 10 suites and fixtures (not by the shell markers alone).
+
 ## Canonical Bootstrap Command
 
 ```powershell
@@ -41,6 +51,16 @@ docker compose -f infra/compose/compose.yaml --profile flink up -d
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File infra/scripts/dev-up.ps1 -ValidateOnly
+```
+
+## Phase 10 Search Productization Checks
+
+Run these to validate productized search contracts introduced in Phase 10:
+
+```powershell
+npm exec --yes --package vitest -- vitest run services/query-api/tests/search-runtime-path.spec.ts services/query-api/tests/search-contract.spec.ts services/query-api/tests/search-tenant-guards.spec.ts
+npm exec --yes --package vitest -- vitest run tests/web/search/web-search-ui.spec.ts tests/web/search/web-search-pagination.spec.ts tests/web/search/web-search-state-and-errors.spec.ts
+npm exec --yes --package vitest -- vitest run tests/integration/search/search-fixtures-deterministic.spec.ts tests/integration/search/search-integration-contract.spec.ts tests/e2e/search/search-e2e-deterministic.spec.ts
 ```
 
 ## Deterministic Reset and Reseed

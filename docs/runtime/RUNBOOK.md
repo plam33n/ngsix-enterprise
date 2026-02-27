@@ -1,9 +1,20 @@
-# Runtime E2E Runbook (Phase 9)
+# Runtime E2E Runbook (Phase 9 + Phase 10)
 
 ## Canonical Command
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File infra/scripts/runtime-e2e.ps1 -ValidateOnly
+```
+
+## Search Productization Verification (Phase 10)
+
+Phase 10 adds productized search contracts on top of phase-9 runtime hardening.
+Run:
+
+```powershell
+npm exec --yes --package vitest -- vitest run services/query-api/tests/search-runtime-path.spec.ts services/query-api/tests/search-contract.spec.ts services/query-api/tests/search-tenant-guards.spec.ts
+npm exec --yes --package vitest -- vitest run tests/web/search/web-search-ui.spec.ts tests/web/search/web-search-pagination.spec.ts tests/web/search/web-search-state-and-errors.spec.ts
+npm exec --yes --package vitest -- vitest run tests/integration/search/search-fixtures-deterministic.spec.ts tests/integration/search/search-integration-contract.spec.ts tests/e2e/search/search-e2e-deterministic.spec.ts
 ```
 
 ## What It Verifies
