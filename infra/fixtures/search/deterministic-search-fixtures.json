@@ -1,0 +1,78 @@
+{
+  "dataset_version": "search-fixtures-v1",
+  "seeded_at": "2026-02-27T00:00:00.000Z",
+  "events": [
+    {
+      "tenant_id": "tenant-alpha",
+      "@timestamp": "2026-02-26T10:00:00.000Z",
+      "event": { "id": "evt-a-001", "category": "authentication" },
+      "host": { "name": "alpha-dc-01" },
+      "user": { "name": "alice" },
+      "source": { "ip": "10.0.0.10" },
+      "rule": { "id": "rule-auth-fail" }
+    },
+    {
+      "tenant_id": "tenant-alpha",
+      "@timestamp": "2026-02-26T10:00:00.000Z",
+      "event": { "id": "evt-a-002", "category": "network" },
+      "host": { "name": "alpha-edge-01" },
+      "user": { "name": "bob" },
+      "source": { "ip": "10.0.0.11" },
+      "rule": { "id": "rule-net-deny" }
+    },
+    {
+      "tenant_id": "tenant-alpha",
+      "@timestamp": "2026-02-26T09:59:00.000Z",
+      "event": { "id": "evt-a-003", "category": "authentication" },
+      "host": { "name": "alpha-dc-02" },
+      "user": { "name": "charlie" },
+      "source": { "ip": "10.0.0.12" },
+      "rule": { "id": "rule-auth-fail" }
+    },
+    {
+      "tenant_id": "tenant-alpha",
+      "@timestamp": "2026-02-26T09:58:00.000Z",
+      "event": { "id": "evt-a-004", "category": "process" },
+      "host": { "name": "alpha-host-03" },
+      "user": { "name": "diana" },
+      "source": { "ip": "10.0.0.13" },
+      "rule": { "id": "rule-process-spawn" }
+    },
+    {
+      "tenant_id": "tenant-alpha",
+      "@timestamp": "2026-02-26T09:57:00.000Z",
+      "event": { "id": "evt-a-005", "category": "authentication" },
+      "host": { "name": "alpha-dc-03" },
+      "user": { "name": "edgar" },
+      "source": { "ip": "10.0.0.14" },
+      "rule": { "id": "rule-auth-fail" }
+    },
+    {
+      "tenant_id": "tenant-alpha",
+      "@timestamp": "2026-02-26T09:56:00.000Z",
+      "event": { "id": "evt-a-006", "category": "authentication" },
+      "host": { "name": "alpha-dc-04" },
+      "user": { "name": "frank" },
+      "source": { "ip": "10.0.0.15" },
+      "rule": { "id": "rule-auth-fail" }
+    },
+    {
+      "tenant_id": "tenant-bravo",
+      "@timestamp": "2026-02-26T09:59:30.000Z",
+      "event": { "id": "evt-b-001", "category": "authentication" },
+      "host": { "name": "bravo-dc-01" },
+      "user": { "name": "lisa" },
+      "source": { "ip": "10.1.0.10" },
+      "rule": { "id": "rule-auth-fail" }
+    },
+    {
+      "tenant_id": "tenant-bravo",
+      "@timestamp": "2026-02-26T09:58:30.000Z",
+      "event": { "id": "evt-b-002", "category": "network" },
+      "host": { "name": "bravo-edge-01" },
+      "user": { "name": "maria" },
+      "source": { "ip": "10.1.0.11" },
+      "rule": { "id": "rule-net-deny" }
+    }
+  ]
+}

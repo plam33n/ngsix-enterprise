@@ -1,0 +1,21 @@
+{
+  "dataset_version": "search-fixtures-v1",
+  "expectations": [
+    {
+      "name": "tenant-alpha-authentication-default-sort",
+      "tenant_id": "tenant-alpha",
+      "query": "event.category:authentication",
+      "page_size": 2,
+      "ordered_event_ids": ["evt-a-001", "evt-a-003", "evt-a-005", "evt-a-006"],
+      "page_1_event_ids": ["evt-a-001", "evt-a-003"],
+      "page_2_event_ids": ["evt-a-005", "evt-a-006"]
+    },
+    {
+      "name": "tenant-alpha-host-filter",
+      "tenant_id": "tenant-alpha",
+      "query": "host.name:alpha-dc-03",
+      "page_size": 25,
+      "ordered_event_ids": ["evt-a-005"]
+    }
+  ]
+}
