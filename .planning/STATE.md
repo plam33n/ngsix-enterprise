@@ -2,13 +2,19 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: unknown
-last_updated: "2026-02-27T00:55:44.747Z"
+current_phase: 4
+current_phase_name: Detection & Correlation Engine
+current_plan: 4
+status: executing
+stopped_at: Completed 04-detection-correlation-engine-03-PLAN.md
+last_updated: "2026-02-27T01:08:29.363Z"
+last_activity: 2026-02-27
 progress:
-  total_phases: 4
+  total_phases: 6
   completed_phases: 3
   total_plans: 20
-  completed_plans: 18
+  completed_plans: 19
+  percent: 95
 ---
 
 
@@ -24,12 +30,15 @@ See: .planning/PROJECT.md (updated 2026-02-26)
 
 ## Current Position
 
-Phase: 4 of 6 (Detection & Correlation Engine)
-Plan: 3 of 4 in current phase
-Status: In progress
-Last activity: 2026-02-27 - Completed Phase 04 Plan 02 event-time correlator runtime with global watermark and late-event handling
-
-Progress: [█████████░] 90%
+**Current Phase:** 4
+**Current Phase Name:** Detection & Correlation Engine
+**Total Phases:** 6
+**Current Plan:** 4
+**Total Plans in Phase:** 4
+**Status:** In progress
+**Last Activity:** 2026-02-27
+**Last Activity Description:** Completed Phase 04 Plan 03 deterministic dedupe/suppression and idempotent alert writes
+**Progress:** [██████████] 95%
 
 ## Performance Metrics
 
@@ -67,6 +76,7 @@ Progress: [█████████░] 90%
 | Phase 03-search-investigation-experience P04 | 5 min | 3 tasks | 6 files |
 | Phase 04-detection-correlation-engine P01 | 4 min | 3 tasks | 7 files |
 | Phase 04-detection-correlation-engine P02 | 5 min | 3 tasks | 7 files |
+| Phase 04-detection-correlation-engine P03 | 5 min | 3 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -128,6 +138,8 @@ Recent decisions affecting current work:
 - [Phase 04-detection-correlation-engine]: Rule and pack active selection now uses seqNo/primaryTerm compare-and-set tokens for deterministic concurrent updates.
 - [Phase 04-detection-correlation-engine]: Runner loads active rule versions and evaluates only supported sequence/threshold patterns for deterministic DET-02 execution.
 - [Phase 04-detection-correlation-engine]: Correlation run IDs derive from deterministic execution inputs, and run metadata always records watermark and late-event counters.
+- [Phase 04-detection-correlation-engine]: Alert persistence uses create-only semantics keyed by deterministic alert identity so retries/replays do not duplicate records. — Ensures DET-03 idempotency guarantees under retry and replay conditions.
+- [Phase 04-detection-correlation-engine]: Suppression reopen eligibility is deterministic: emit in-window only when severity increases or critical-context hash changes. — Keeps suppression behavior auditable and prevents non-deterministic reopen noise.
 
 ### Pending Todos
 
@@ -139,6 +151,7 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-02-27 00:56 UTC
-Stopped at: Completed 04-detection-correlation-engine-02-PLAN.md
-Resume file: .planning/phases/04-detection-correlation-engine/04-03-PLAN.md
+**Last session:** 2026-02-27T01:07:38.978Z
+**Last Date:** 2026-02-27T01:07:38.978Z
+**Stopped At:** Completed 04-detection-correlation-engine-03-PLAN.md
+**Resume File:** None

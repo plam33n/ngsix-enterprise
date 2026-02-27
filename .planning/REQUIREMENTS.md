@@ -32,7 +32,7 @@
 
 - [x] **DET-01**: Detection engineer can create, edit, enable, and disable correlation rules.
 - [x] **DET-02**: Platform can execute event-time correlation across normalized events and handle out-of-order events.
-- [ ] **DET-03**: Platform can apply deduplication and suppression to reduce duplicate alerts.
+- [x] **DET-03**: Platform can apply deduplication and suppression to reduce duplicate alerts.
 - [x] **DET-04**: Detection engineer can manage versioned detection content/rule packs.
 - [ ] **DET-05**: Alert includes explainable correlation context and linked evidence.
 
@@ -102,7 +102,7 @@
 | SRCH-05 | Phase 3: Search & Investigation Experience | Complete |
 | DET-01 | Phase 4: Detection & Correlation Engine | Complete |
 | DET-02 | Phase 4: Detection & Correlation Engine | Complete |
-| DET-03 | Phase 4: Detection & Correlation Engine | Pending |
+| DET-03 | Phase 4: Detection & Correlation Engine | Complete |
 | DET-04 | Phase 4: Detection & Correlation Engine | Complete |
 | DET-05 | Phase 4: Detection & Correlation Engine | Pending |
 | CASE-01 | Phase 5: Alert Triage, Case Workflow & AI Assist | Pending |
