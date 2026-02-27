@@ -6,7 +6,7 @@ Use this checklist after canonical stack bootstrap and seed:
 2. `powershell -ExecutionPolicy Bypass -File infra/scripts/dev-reset.ps1`
 3. `powershell -ExecutionPolicy Bypass -File infra/scripts/dev-smoke.ps1`
 
-## Track A: Runtime Shell Reachability (Phase 8 Gate)
+## Track A: Runtime Reachability Gate
 
 Automated smoke validates live path reachability for:
 - web shell marker contract (`/`)
@@ -16,6 +16,7 @@ Automated smoke validates live path reachability for:
 - case panel shell route (`/cases/{id}`)
 
 Smoke fails if nginx placeholder content is detected (`Welcome to nginx!`).
+For backward compatibility, index-level SIEM markers remain embedded in the served HTML while routes are now backed by the real `apps/web` runtime build.
 
 ## Track B: Product Search Contract Validation (Phase 10 Gate)
 
@@ -35,11 +36,27 @@ These suites enforce:
 
 ## Manual Runtime Checks
 
-1. Open `http://localhost:3000/` and confirm `NGSix SIEM Runtime Shell` is visible.
-2. Use tenant switcher to move between seeded tenants and confirm visible context changes.
+1. Open `http://localhost:3000/` and confirm it redirects to the dashboard UI.
+2. On `/dashboard`, use the tenant/persona selectors and confirm widgets can be reordered and added.
 3. Open `http://localhost:3000/search` and confirm search marker section is present.
 4. Open `http://localhost:3000/alerts/alert-phase8-seed-001` and confirm alert marker section is present.
 5. Open `http://localhost:3000/cases/case-phase8-seed-001` and confirm case marker section is present.
+6. Verify real search contract with tenant context:
+
+```powershell
+$body = @{
+  memberships = @(@{ tenant_id = "tenant-alpha"; role = "analyst"; state = "active" })
+  requestedTenantId = "tenant-alpha"
+  lastUsedTenantId = "tenant-alpha"
+  queryText = ""
+  quickFilters = @()
+  from = 0
+  size = 10
+  sort = @(@{ "@timestamp" = "desc" }, @{ "event.id" = "asc" })
+} | ConvertTo-Json -Depth 8
+
+Invoke-RestMethod -Method Post -Uri "http://localhost:8080/search" -ContentType "application/json" -Body $body
+```
 
 ## Pass/Fail Rules
 

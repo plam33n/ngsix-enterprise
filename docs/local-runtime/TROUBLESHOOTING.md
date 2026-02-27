@@ -13,6 +13,12 @@
 - Meaning: web or API runtime cannot be reached.
 - Action: run `dev-up.ps1`, then retry smoke.
 
+### `Bind for 0.0.0.0:<port> failed: port is already allocated`
+- Meaning: duplicate compose projects are running concurrently (for example `ngsix` and `ngsix-local`).
+- Action: stop duplicate stacks and use a single project identity:
+  - `docker compose --project-name ngsix --env-file infra/compose/.env.example -f infra/compose/compose.yaml down`
+  - `powershell -ExecutionPolicy Bypass -File infra/scripts/dev-up.ps1`
+
 ### `SMOKE_FAILURE[UNEXPECTED_STATUS]`
 - Meaning: required surface returned a disallowed status.
 - Action: verify service health and path routing in the running stack.

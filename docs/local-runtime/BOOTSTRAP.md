@@ -4,13 +4,14 @@ Use exactly one command path to bootstrap the local Phase 8 runtime.
 
 ## Runtime Mode (After Phase 10)
 
-Current local runtime has two frontend tracks:
-- `web-runtime` container (`http://localhost:3000`) serves the Phase 8 validation shell used by bootstrap/smoke gates.
-- Productized Search E2E logic (Phase 10) lives in `apps/web/src` + `services/query-api/src` and is validated by deterministic test suites.
+Current local runtime uses productized frontend/backend paths:
+- `web-runtime` container (`http://localhost:3000`) builds from `apps/web` (React/Vite app).
+- `api-runtime` serves runtime API routes used by web app under `/api/*`.
+- Productized Search E2E logic is validated through deterministic suites and fixtures in Phase 10.
 
 This means:
-- `dev-up.ps1` + `dev-smoke.ps1` still validate stack readiness and shell reachability.
-- Product search behavior is verified through Phase 10 suites and fixtures (not by the shell markers alone).
+- `dev-up.ps1` + `dev-smoke.ps1` validate stack readiness and route reachability.
+- Product search behavior is validated by Phase 10 suites and deterministic fixtures.
 
 ## Canonical Bootstrap Command
 
@@ -23,6 +24,12 @@ This command:
 - starts the canonical stack from `infra/compose/compose.yaml`,
 - waits until every required service reports `healthy`,
 - exits non-zero if any service remains unhealthy.
+
+If you run docker compose manually, use the same project name to avoid duplicate stacks:
+
+```powershell
+docker compose --project-name ngsix --env-file infra/compose/.env.example -f infra/compose/compose.yaml up -d --build
+```
 
 For stack-baseline reconciliation details and approved local deltas, see:
 - `.planning/phases/08-local-runtime-bootstrap-release-hygiene/08-STACK-ALIGNMENT.md`
