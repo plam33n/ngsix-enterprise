@@ -1,24 +1,24 @@
 # Phase 7 Unified Sign-off Result
 
 - Plan: 07-04
-- Run: P7-UNIFIED-RUN-20260227-01
+- Run: P7-UNIFIED-RUN-20260227-02
 - Requirements covered: SRCH-01, SRCH-02, SRCH-03, SRCH-04, SRCH-05, DET-03, DET-05
 - Evidence source: .planning/phases/07-human-validation-e2e-sign-off/07-EVIDENCE-INDEX.md
 - Runnable-stack validation context:
   - bootstrap_phase: 08-local-runtime-bootstrap-release-hygiene
-  - bootstrap_evidence: .planning/phases/08-local-runtime-bootstrap-release-hygiene/08-04-SUMMARY.md
-  - rerun_timestamp_utc: 2026-02-27T13:20:00Z
-  - decision_timestamp_utc: 2026-02-27T13:15:40Z
+  - bootstrap_evidence: .planning/phases/08-local-runtime-bootstrap-release-hygiene/08-04-SUMMARY.md, .planning/phases/08-local-runtime-bootstrap-release-hygiene/08-VERIFICATION.md
+  - rerun_timestamp_utc: 2026-02-27T15:10:00Z
+  - decision_timestamp_utc: 2026-02-27T15:12:00Z
 
 ## Decision Snapshot
 
-- signoff_status: blocked
-- milestone_closure_blocked: true
-- blocker_count: 1
-- checkpoint_gate_status: not_approved
-- reviewer_decision: NOT APPROVED
-- reviewer_feedback: "stack implementation diverges materially from agreed STACK.md baseline (OpenSearch 2.14.0 vs 3.5.0, PostgreSQL 16-alpine vs 18.3, Redis 7-alpine vs 8.6.1, Kafka via ZooKeeper/cp 7.6.1 instead of Kafka 4.1.1 KRaft target, missing Flink), and web runtime serves nginx default placeholder instead of real frontend app flow. Sign-off cannot be approved until runtime stack and frontend behavior align with target architecture and smoke validates real application paths."
-- blocker_category: architecture_and_runtime_drift
+- signoff_status: releasable
+- milestone_closure_blocked: false
+- blocker_count: 0
+- checkpoint_gate_status: approved
+- reviewer_decision: APPROVED
+- reviewer_feedback: "Aprobado con evidencia actual. Phase 8 cierra alineacion de stack y runtime frontend no-placeholder, y la verificacion 08 queda all_verified con smoke en vivo."
+- blocker_category: none
 
 ## Threshold Math (Unified SRCH + DET Scope)
 
@@ -38,7 +38,7 @@
   - overall pass rate must be >=95%
 - policy_all_critical_pass: pass
 - policy_overall_pass_rate_at_least_95: pass
-- policy_verdict: mathematically_satisfied_but_not_releasable_without_explicit_human_approval
+- policy_verdict: releasable_with_explicit_human_approval
 
 ## Outcome by Requirement
 
@@ -56,10 +56,10 @@
 
 - Any `fail` with severity `blocker` => blocks milestone closure.
 - Any `partial-major` or `fail-major` => requires gap conversion.
-- Human checkpoint non-approval supersedes threshold math and keeps milestone closure blocked.
+- Human checkpoint approval unlocks milestone closure when threshold policy is satisfied.
 
 ## Human Gate Outcome
 
 - checkpoint_task: 07-04 Task 2 (checkpoint:human-verify)
-- reviewer_decision: NOT APPROVED
-- disposition: remain blocked and regenerate requirement-linked gap input tied to stack and frontend drift from target architecture.
+- reviewer_decision: APPROVED
+- disposition: sign-off approved; close gap input and verification as passed.

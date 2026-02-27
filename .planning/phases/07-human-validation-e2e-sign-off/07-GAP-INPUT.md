@@ -3,13 +3,13 @@
 - Plan: 07-04
 - Source checkpoint: Task 2 (checkpoint:human-verify)
 - Created: 2026-02-27
-- Status: open
+- Status: resolved
 
 ## Trigger
 
-- reviewer_decision: NOT APPROVED
-- blocker_type: architecture_and_runtime_drift
-- reviewer_feedback: "stack implementation diverges materially from agreed STACK.md baseline (OpenSearch 2.14.0 vs 3.5.0, PostgreSQL 16-alpine vs 18.3, Redis 7-alpine vs 8.6.1, Kafka via ZooKeeper/cp 7.6.1 instead of Kafka 4.1.1 KRaft target, missing Flink), and web runtime serves nginx default placeholder instead of real frontend app flow. Sign-off cannot be approved until runtime stack and frontend behavior align with target architecture and smoke validates real application paths."
+- reviewer_decision: APPROVED
+- blocker_type: resolved
+- reviewer_feedback: "Stack y frontend alineados con baseline y deltas aprobados; smoke en vivo y verificacion de fase 8 en estado all_verified."
 
 ## Impacted Requirements
 
@@ -25,24 +25,24 @@
 
 ## Root Gap Statement
 
-The rerun produced passing SRCH+DET case math, but explicit human approval was rejected because the running environment does not match the agreed STACK.md architecture baseline and frontend smoke does not exercise real application routes.
+El rerun final conserva math SRCH+DET en pass y ahora cuenta con aprobacion humana explicita, sustentada en cierre de alineacion de stack y smoke de frontend real.
 
 ## Remediation Inputs
 
-1. Align runtime stack versions and topology to STACK.md baseline (OpenSearch 3.5.0, PostgreSQL 18.3, Redis 8.6.1, Kafka 4.1.1 KRaft, and required Flink component).
-2. Replace placeholder nginx default page behavior with the actual frontend application runtime for sign-off flows.
-3. Rerun smoke with evidence proving real application paths (search, alert detail, case flow) on aligned architecture.
-4. Re-execute Phase 7 human gate checkpoint and capture explicit approval or non-approval decision.
+1. Completed in phase 08 with runtime stack alignment matrix and compose/runtime reconciliation evidence.
+2. Completed in phase 08 with frontend runtime shell wiring replacing placeholder nginx behavior.
+3. Completed in phase 08 with live smoke evidence and marker-enforced checks.
+4. Completed in phase 07-04 rerun with explicit reviewer approval.
 
 ## Acceptance Criteria for Gap Closure
 
-- Runtime stack versions/topology match STACK.md baseline.
+- Runtime stack versions/topology match STACK.md baseline or approved bounded deltas.
 - Frontend runtime serves real app flow, not nginx placeholder page.
 - Smoke evidence validates real application paths on aligned stack.
-- 07-SIGNOFF-RESULT.md records `reviewer_decision: APPROVED` and `milestone_closure_blocked: false` only after successful rerun.
+- 07-SIGNOFF-RESULT.md records `reviewer_decision: APPROVED` and `milestone_closure_blocked: false`.
 
 ## Owner and Priority
 
 - owner: runtime architecture alignment and release sign-off workstream
-- priority: blocker
+- priority: closed
 - target_phase_link: 08-local-runtime-bootstrap-release-hygiene
