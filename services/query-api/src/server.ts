@@ -6,7 +6,6 @@ import {
   handleAlertQueueClaimRequest,
   handleAlertQueueListRequest,
   handleAlertQueueStatusUpdateRequest,
-  isAlertStatus,
 } from "./routes/alert-queue";
 import { QueryTenantMembership } from "./tenant-context";
 
@@ -37,6 +36,14 @@ export interface QueryApiServerDependencies {
 export interface QueryApiServer {
   handle(request: QueryApiRequest): Promise<QueryApiResponse<unknown>>;
 }
+
+const ALERT_QUEUE_STATUSES = new Set([
+  "new",
+  "in_progress",
+  "escalated",
+  "resolved",
+  "false_positive",
+]);
 
 function parsePath(path: string): string[] {
   return path
@@ -104,7 +111,9 @@ export function createQueryApiServer(dependencies: QueryApiServerDependencies): 
             lastUsedTenantId: request.lastUsedTenantId,
             ownerId:
               typeof request.query?.ownerId === "string" ? request.query.ownerId : undefined,
-            statuses: toStringArray(request.query?.statuses).filter(isAlertStatus),
+            statuses: toStringArray(request.query?.statuses).filter((status) =>
+              ALERT_QUEUE_STATUSES.has(status),
+            ) as Array<"new" | "in_progress" | "escalated" | "resolved" | "false_positive">,
             severities: toNumberArray(request.query?.severities),
             limit: typeof request.query?.limit === "number" ? request.query.limit : undefined,
             cursor: typeof request.query?.cursor === "string" ? request.query.cursor : undefined,
