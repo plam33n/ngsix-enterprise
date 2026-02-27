@@ -1,0 +1,35 @@
+{
+  "index_patterns": ["correlation-runs-v1-*"],
+  "template": {
+    "settings": {
+      "number_of_shards": 1,
+      "number_of_replicas": 1
+    },
+    "mappings": {
+      "dynamic": "strict",
+      "properties": {
+        "run_id": { "type": "keyword" },
+        "tenant_id": { "type": "keyword" },
+        "rule_id": { "type": "keyword" },
+        "rule_pack_id": { "type": "keyword" },
+        "rule_version": { "type": "integer" },
+        "evaluated_at": { "type": "date" },
+        "watermark_ms": { "type": "long" },
+        "accepted_late_count": { "type": "integer" },
+        "dropped_late_count": { "type": "integer" },
+        "match_count": { "type": "integer" },
+        "dropped_late_events": {
+          "type": "nested",
+          "properties": {
+            "event_id": { "type": "keyword" },
+            "late_drop_reason": { "type": "keyword" }
+          }
+        }
+      }
+    }
+  },
+  "priority": 145,
+  "_meta": {
+    "description": "Correlation run metadata with watermark position and deterministic late-event counters."
+  }
+}
