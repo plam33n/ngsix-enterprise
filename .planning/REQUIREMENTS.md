@@ -45,9 +45,9 @@
 
 ### AI Investigation Assist
 
-- [ ] **AI-01**: Analyst can generate AI-assisted incident summary grounded in case evidence.
-- [ ] **AI-02**: Analyst can receive AI next-step suggestions linked to supporting events/artifacts.
-- [ ] **AI-03**: Platform can show evidence references used by AI outputs.
+- [x] **AI-01**: Analyst can generate AI-assisted incident summary grounded in case evidence.
+- [x] **AI-02**: Analyst can receive AI next-step suggestions linked to supporting events/artifacts.
+- [x] **AI-03**: Platform can show evidence references used by AI outputs.
 
 ### Reliability & Compliance
 
@@ -109,9 +109,9 @@
 | CASE-02 | Phase 5: Alert Triage, Case Workflow & AI Assist | Complete |
 | CASE-03 | Phase 5: Alert Triage, Case Workflow & AI Assist | Complete |
 | CASE-04 | Phase 5: Alert Triage, Case Workflow & AI Assist | Complete |
-| AI-01 | Phase 5: Alert Triage, Case Workflow & AI Assist | Pending |
-| AI-02 | Phase 5: Alert Triage, Case Workflow & AI Assist | Pending |
-| AI-03 | Phase 5: Alert Triage, Case Workflow & AI Assist | Pending |
+| AI-01 | Phase 5: Alert Triage, Case Workflow & AI Assist | Complete |
+| AI-02 | Phase 5: Alert Triage, Case Workflow & AI Assist | Complete |
+| AI-03 | Phase 5: Alert Triage, Case Workflow & AI Assist | Complete |
 | OPS-01 | Phase 6: Reliability & Compliance Hardening | Pending |
 | OPS-02 | Phase 6: Reliability & Compliance Hardening | Pending |
 | OPS-03 | Phase 6: Reliability & Compliance Hardening | Pending |

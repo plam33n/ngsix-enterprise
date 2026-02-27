@@ -16,7 +16,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 2: Ingestion & Normalization Foundation** - Build replayable ingest spine and canonical event mapping.
 - [x] **Phase 3: Search & Investigation Experience** - Deliver tenant-safe search, pivots, and personalized investigation UX. (completed 2026-02-27)
 - [x] **Phase 4: Detection & Correlation Engine** - Enable event-time correlation, dedupe/suppression, and explainable alerts. (completed 2026-02-27)
-- [ ] **Phase 5: Alert Triage, Case Workflow & AI Assist** - Operationalize alert queue, case lifecycle, and grounded AI guidance.
+- [x] **Phase 5: Alert Triage, Case Workflow & AI Assist** - Operationalize alert queue, case lifecycle, and grounded AI guidance. (completed 2026-02-27)
 - [ ] **Phase 6: Reliability & Compliance Hardening** - Validate SLOs, loss visibility, and ISO 27001-aligned evidence posture.
 
 ## Phase Details
@@ -112,7 +112,7 @@ Plans:
 - [x] 05-01-PLAN.md - Case workflow foundation (schema, transition guards, and append-only timeline stores)
 - [x] 05-02-PLAN.md - Prioritized alert queue, tenant-scoped filters, and explicit claim/status mutations
 - [x] 05-03-PLAN.md - Alert-to-case conversion, case lifecycle routes, and analyst/team-lead workflow UI
-- [ ] 05-04-PLAN.md - Evidence-grounded AI summary/suggestions with versioned citations and UI diff view
+- [x] 05-04-PLAN.md - Evidence-grounded AI summary/suggestions with versioned citations and UI diff view
 
 ### Phase 6: Reliability & Compliance Hardening
 **Goal**: Platform behavior is measurable and auditable under target load and compliance expectations.
@@ -138,8 +138,8 @@ Phases execute in numeric order: 1 -> 1.1 -> 1.2 -> 2 -> 2.1 -> 3
 | 2. Ingestion & Normalization Foundation | 5/5 | Complete    | 2026-02-26 |
 | 3. Search & Investigation Experience | 4/4 | Complete    | 2026-02-27 |
 | 4. Detection & Correlation Engine | 4/4 | Complete    | 2026-02-27 |
-| 5. Alert Triage, Case Workflow & AI Assist | 3/4 | In Progress | - |
+| 5. Alert Triage, Case Workflow & AI Assist | 4/4 | Complete    | 2026-02-27 |
 | 6. Reliability & Compliance Hardening | 0/1 | Not started | - |
 
 ---
-*Last updated: 2026-02-27 after Phase 05 Plan 03 completion*
+*Last updated: 2026-02-27 after Phase 05 Plan 04 completion*

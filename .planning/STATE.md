@@ -5,16 +5,16 @@ milestone_name: milestone
 current_phase: 5
 current_phase_name: Alert Triage, Case Workflow & AI Assist
 current_plan: 4
-status: executing
-stopped_at: Completed 05-alert-triage-case-workflow-ai-assist-03-PLAN.md
-last_updated: "2026-02-27T08:29:56.764Z"
+status: verifying
+stopped_at: Completed 05-alert-triage-case-workflow-ai-assist-04-PLAN.md
+last_updated: "2026-02-27T08:39:17.864Z"
 last_activity: 2026-02-27
 progress:
   total_phases: 6
-  completed_phases: 4
+  completed_phases: 5
   total_plans: 24
-  completed_plans: 23
-  percent: 96
+  completed_plans: 24
+  percent: 100
 ---
 
 
@@ -35,10 +35,10 @@ See: .planning/PROJECT.md (updated 2026-02-26)
 **Total Phases:** 6
 **Current Plan:** 4
 **Total Plans in Phase:** 4
-**Status:** Ready to execute
+**Status:** Phase complete — ready for verification
 **Last Activity:** 2026-02-27
 **Last Activity Description:** Completed Phase 05 Plan 01
-**Progress:** [██████████] 96%
+**Progress:** [██████████] 100%
 
 ## Performance Metrics
 
@@ -81,6 +81,7 @@ See: .planning/PROJECT.md (updated 2026-02-26)
 | Phase 05-alert-triage-case-workflow-ai-assist P01 | 3 min | 3 tasks | 6 files |
 | Phase 05-alert-triage-case-workflow-ai-assist P02 | 4 min | 3 tasks | 5 files |
 | Phase 05-alert-triage-case-workflow-ai-assist P03 | 4 min | 3 tasks | 6 files |
+| Phase 05-alert-triage-case-workflow-ai-assist P04 | 4 min | 3 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -155,6 +156,9 @@ Recent decisions affecting current work:
 - [Phase 05-alert-triage-case-workflow-ai-assist]: Canonical EvidenceRef uses deterministic kind:tenant:source:v{version} IDs with tenant-safe deep-link validation.
 - [Phase 05-alert-triage-case-workflow-ai-assist]: Case conversion requires deterministic alert-case linking and actor ownership preconditions before conversion.
 - [Phase 05-alert-triage-case-workflow-ai-assist]: Web case workflow transitions and escalation field checks surface fixed error codes/messages for UI determinism.
+- [Phase 05-alert-triage-case-workflow-ai-assist]: AI outputs are persisted only after strict schema validation and case-snapshot citation checks.
+- [Phase 05-alert-triage-case-workflow-ai-assist]: Regenerate writes immutable incrementing AI output versions with explicit evidence delta metadata.
+- [Phase 05-alert-triage-case-workflow-ai-assist]: Case AI panel remains advisory-only and never enables autonomous execution actions.
 
 ### Pending Todos
 
@@ -166,7 +170,7 @@ None yet.
 
 ## Session Continuity
 
-**Last session:** 2026-02-27T08:29:56.761Z
-**Last Date:** 2026-02-27T08:29:56.761Z
-**Stopped At:** Completed 05-alert-triage-case-workflow-ai-assist-03-PLAN.md
+**Last session:** 2026-02-27T08:39:17.862Z
+**Last Date:** 2026-02-27T08:39:17.862Z
+**Stopped At:** Completed 05-alert-triage-case-workflow-ai-assist-04-PLAN.md
 **Resume File:** None
