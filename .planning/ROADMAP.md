@@ -138,7 +138,7 @@ Phases execute in numeric order: 1 -> 1.1 -> 1.2 -> 2 -> 2.1 -> 3
 | 2. Ingestion & Normalization Foundation | 5/5 | Complete    | 2026-02-26 |
 | 3. Search & Investigation Experience | 4/4 | Complete    | 2026-02-27 |
 | 4. Detection & Correlation Engine | 4/4 | Complete    | 2026-02-27 |
-| 5. Alert Triage, Case Workflow & AI Assist | 6/6 | Complete   | 2026-02-27 |
+| 5. Alert Triage, Case Workflow & AI Assist | 6/6 | Complete    | 2026-02-27 |
 | 6. Reliability & Compliance Hardening | 0/1 | Not started | - |
 
 ---

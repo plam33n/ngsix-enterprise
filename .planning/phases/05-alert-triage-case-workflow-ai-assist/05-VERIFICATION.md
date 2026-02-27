@@ -1,47 +1,25 @@
 ---
 phase: 05-alert-triage-case-workflow-ai-assist
-verified: 2026-02-27T09:45:00Z
-status: gaps_found
-score: 7/10 must-haves verified
-gaps:
-  - truth: "Analysts triage alerts end-to-end through runtime queue/case/AI routes (not only unit-tested handlers)."
-    status: failed
-    reason: "Phase 05 route handlers exist and tests pass, but handlers are not wired into runtime server entrypoints."
-    artifacts:
-      - path: "services/query-api/src/routes/alert-queue.ts"
-        issue: "Exported handlers are referenced by tests but no runtime registration/import evidence was found."
-      - path: "services/case-service/src/routes/alert-case-conversion.ts"
-        issue: "Conversion handler is referenced by tests but no runtime registration/import evidence was found."
-      - path: "services/case-service/src/routes/cases.ts"
-        issue: "Case command handlers are referenced by tests but no runtime registration/import evidence was found."
-      - path: "services/ai-assist-service/src/routes/case-ai-assist.ts"
-        issue: "AI assist handler is referenced by tests but no runtime registration/import evidence was found."
-    missing:
-      - "Register Phase 05 handlers in service runtime composition/HTTP server layers and verify request-path integration."
-  - truth: "Case workflow web module posts deterministic commands to case-service routes."
-    status: failed
-    reason: "Workflow module currently models local state/timeline behavior but has no route/API invocation wiring."
-    artifacts:
-      - path: "apps/web/src/features/cases/case-workflow.ts"
-        issue: "No fetch/client call to case-service command endpoints was found."
-    missing:
-      - "Add API client wiring from case workflow actions (convert/assign/note/status/escalate) to case-service routes."
-  - truth: "AI assist panel consumes ai-assist-service route outputs in runtime flow."
-    status: failed
-    reason: "Panel module provides state/view-model helpers and request builders but no request execution wiring."
-    artifacts:
-      - path: "apps/web/src/features/cases/ai-assist-panel.ts"
-        issue: "No fetch/client call to ai-assist-service case AI route was found."
-    missing:
-      - "Wire generate/regenerate panel actions to ai-assist-service route and hydrate panel state from live responses."
+verified: 2026-02-27T09:46:56.8434846Z
+status: passed
+score: 10/10 must-haves verified
+re_verification:
+  previous_status: gaps_found
+  previous_score: 7/10
+  gaps_closed:
+    - "Analysts triage alerts end-to-end through runtime queue/case/AI routes (not only unit-tested handlers)."
+    - "Case workflow web module posts deterministic commands to case-service routes."
+    - "AI assist panel consumes ai-assist-service route outputs in runtime flow."
+  gaps_remaining: []
+  regressions: []
 ---
 
 # Phase 5: Alert Triage, Case Workflow & AI Assist Verification Report
 
 **Phase Goal:** Analysts triage alerts end-to-end through case workflows with bounded AI acceleration.  
-**Verified:** 2026-02-27T09:45:00Z  
-**Status:** gaps_found  
-**Re-verification:** No - initial verification
+**Verified:** 2026-02-27T09:46:56.8434846Z  
+**Status:** passed  
+**Re-verification:** Yes - after gap closure
 
 ## Goal Achievement
 
@@ -49,86 +27,71 @@ gaps:
 
 | # | Truth | Status | Evidence |
 | --- | --- | --- | --- |
-| 1 | Case workflow uses fixed statuses and rejects invalid transitions deterministically. | ✓ VERIFIED | `services/case-service/src/domain/case.ts`, `services/case-service/tests/case-domain.spec.ts` |
-| 2 | Case head mutations and timeline appends are atomic and append-only. | ✓ VERIFIED | `services/case-service/src/store/case-store.ts`, `services/case-service/src/store/case-timeline-store.ts`, `services/case-service/tests/case-store.spec.ts`, migration append-only triggers |
-| 3 | Queue is tenant-scoped, priority-ranked, filterable, and claim/status conflict-safe. | ✓ VERIFIED | `services/query-api/src/routes/alert-queue.ts`, `services/query-api/src/alerts/triage-priority.ts`, `services/query-api/tests/alert-queue-route.spec.ts` |
-| 4 | Alert-to-case conversion snapshots evidence refs and enforces claimed-actor guard. | ✓ VERIFIED | `services/case-service/src/routes/alert-case-conversion.ts`, `services/case-service/tests/case-routes.spec.ts` |
-| 5 | Case commands support assign/note/status/escalate with deterministic error mapping. | ✓ VERIFIED | `services/case-service/src/routes/cases.ts`, `services/case-service/tests/case-routes.spec.ts` |
-| 6 | AI summary/suggestions are schema-validated, citation-required, and snapshot-bounded. | ✓ VERIFIED | `services/ai-assist-service/src/contracts.ts`, `summary.ts`, `suggestions.ts`, `case-ai-assist.spec.ts` |
-| 7 | Regenerate creates immutable incrementing versions with evidence deltas. | ✓ VERIFIED | `services/ai-assist-service/src/store/ai-output-store.ts`, `services/ai-assist-service/tests/case-ai-assist.spec.ts` |
-| 8 | Runtime end-to-end wiring exists for analyst queue/case/AI route flows. | ✗ FAILED | Route handlers are only observed as test imports; no runtime registration/import evidence found for phase route modules. |
-| 9 | Web case workflow is wired to backend case routes. | ✗ FAILED | `apps/web/src/features/cases/case-workflow.ts` has local workflow functions but no route call wiring. |
-| 10 | Web AI assist panel is wired to backend AI assist route. | ✗ FAILED | `apps/web/src/features/cases/ai-assist-panel.ts` provides state/view-model helpers and request builder only. |
+| 1 | Case workflow uses fixed statuses and rejects invalid transitions deterministically. | ✓ VERIFIED | `services/case-service/src/domain/case.ts`, `services/case-service/tests/case-domain.spec.ts` (pass) |
+| 2 | Case head mutations and timeline appends are committed atomically. | ✓ VERIFIED | `services/case-service/src/store/case-store.ts`, `services/case-service/src/store/case-timeline-store.ts`, `services/case-service/tests/case-store.spec.ts` (pass) |
+| 3 | Notes and escalation actions are append-only timeline events with actor and timestamp. | ✓ VERIFIED | `services/case-service/src/store/case-timeline-store.ts`, `services/case-service/tests/case-store.spec.ts` (pass) |
+| 4 | Escalation payload requires reason, target severity, and destination owner/tier. | ✓ VERIFIED | `services/case-service/src/domain/case.ts`, `services/case-service/tests/case-domain.spec.ts`, `services/case-service/tests/case-runtime.spec.ts` (pass) |
+| 5 | Analyst sees a tenant-scoped alert queue sorted by deterministic priority. | ✓ VERIFIED | `services/query-api/src/routes/alert-queue.ts`, `services/query-api/src/alerts/triage-priority.ts`, `services/query-api/tests/alert-queue-route.spec.ts` (pass) |
+| 6 | Analyst can convert alert to case and run assign/note/status/escalate commands with timeline feedback. | ✓ VERIFIED | `services/case-service/src/routes/alert-case-conversion.ts`, `services/case-service/src/routes/cases.ts`, `apps/web/src/features/cases/case-workflow.ts`, `apps/web/tests/case-workflow.spec.ts` (pass) |
+| 7 | AI summary/suggestions are schema-validated, citation-required, and snapshot-bounded with regenerate versions. | ✓ VERIFIED | `services/ai-assist-service/src/contracts.ts`, `services/ai-assist-service/src/store/ai-output-store.ts`, `services/ai-assist-service/tests/case-ai-assist.spec.ts` (pass) |
+| 8 | Analysts triage alerts end-to-end through runtime queue/case/AI routes (not only unit-tested handlers). | ✓ VERIFIED | `services/query-api/src/server.ts`, `services/case-service/src/server.ts`, `services/ai-assist-service/src/server.ts`, runtime specs (`alert-queue-runtime`, `case-runtime`, `case-ai-assist-runtime`) pass |
+| 9 | Case workflow web module posts deterministic commands to case-service routes. | ✓ VERIFIED | `apps/web/src/features/cases/case-api-client.ts`, `apps/web/src/features/cases/case-workflow.ts`, `apps/web/tests/case-runtime-wiring.spec.ts` (pass) |
+| 10 | AI assist panel consumes ai-assist-service route outputs in runtime flow. | ✓ VERIFIED | `apps/web/src/features/cases/ai-assist-panel.ts`, `apps/web/src/features/cases/case-api-client.ts`, `apps/web/tests/case-runtime-wiring.spec.ts` (pass) |
 
-**Score:** 7/10 truths verified
+**Score:** 10/10 truths verified
 
 ### Required Artifacts
 
 | Artifact | Expected | Status | Details |
 | --- | --- | --- | --- |
-| `infra/postgres/migrations/0004_case_workflow.sql` | case/timeline schema + escalation constraints | ✓ VERIFIED | Enums, constraints, append-only triggers present |
-| `services/case-service/src/domain/case.ts` | transition graph + escalation validation | ✓ VERIFIED | Fixed statuses + deterministic domain errors |
-| `services/case-service/src/store/case-timeline-store.ts` | append-only timeline contract | ✓ VERIFIED | append/list contract and ordered immutable event snapshots |
-| `services/query-api/src/alerts/triage-priority.ts` | deterministic scoring | ✓ VERIFIED | stable weighted score + tie-break tuple |
-| `services/query-api/src/routes/alert-queue.ts` | tenant-safe queue list/claim/status | ✓ VERIFIED | tenant resolution, filters, cursor, claim/status conflict handling |
-| `services/case-service/src/routes/alert-case-conversion.ts` | one-click conversion + evidence snapshot | ✓ VERIFIED | conversion contract, claimed actor guard, evidence snapshot seed |
-| `services/case-service/src/domain/evidence-ref.ts` | canonical evidence refs | ✓ VERIFIED | deterministic ref IDs + tenant-safe deep-link checks |
-| `apps/web/src/features/cases/case-workflow.ts` | workflow UI actions | ⚠ ORPHANED | functional model present but no backend route invocation wiring |
-| `services/ai-assist-service/src/contracts.ts` | strict AI schemas | ✓ VERIFIED | deterministic validation + citation/uncertainty constraints |
-| `services/ai-assist-service/src/store/ai-output-store.ts` | versioned AI persistence + diffs | ✓ VERIFIED | version append + evidence delta metadata |
-| `apps/web/src/features/cases/ai-assist-panel.ts` | AI panel behavior | ⚠ ORPHANED | panel state/view-model present but no backend route invocation wiring |
+| `services/query-api/src/server.ts` | Runtime HTTP composition for queue handlers | ✓ VERIFIED | `/alerts/queue`, `/alerts/:id/claim`, `/alerts/:id/status` dispatch to `alert-queue` handlers |
+| `services/case-service/src/server.ts` | Runtime HTTP composition for conversion/case commands | ✓ VERIFIED | `/alerts/:id/convert-case`, `/cases/:id/{assign|notes|status|escalate}` dispatch to route handlers |
+| `services/ai-assist-service/src/server.ts` | Runtime HTTP composition for AI assist handler | ✓ VERIFIED | `/cases/:id/ai-assist` dispatches to `handleCaseAiAssistRequest` |
+| `apps/web/src/features/cases/case-api-client.ts` | Shared typed transport client | ✓ VERIFIED | Explicit typed methods for convert/assign/note/status/escalate/generate/regenerate |
+| `apps/web/src/features/cases/case-workflow.ts` | API-backed workflow actions | ✓ VERIFIED | Workflow methods call `CaseApiClient` and hydrate from server payloads |
+| `apps/web/src/features/cases/ai-assist-panel.ts` | API-backed generate/regenerate + hydration | ✓ VERIFIED | Panel methods call `CaseApiClient.generateCaseAiAssist` and apply response versions |
 
 ### Key Link Verification
 
 | From | To | Via | Status | Details |
 | --- | --- | --- | --- | --- |
-| `services/case-service/src/store/case-store.ts` | `services/case-service/src/store/case-timeline-store.ts` | mutation + append | ✓ WIRED | `timelineStore.append(...)` in create/mutate flow |
-| `services/case-service/src/domain/case.ts` | `services/case-service/src/store/case-store.ts` | transition/escalation guards | ✓ WIRED | `assertCaseTransition`, `validateEscalationPayload` used |
-| `services/query-api/src/routes/alert-queue.ts` | `services/query-api/src/alerts/triage-priority.ts` | queue ranking | ✓ WIRED | `computeTriagePriority` used in queue list |
-| `services/query-api/src/routes/alert-queue.ts` | `services/query-api/src/routes/alerts.ts` | shared status/tenant vocabulary | ✓ WIRED | imports `ALERT_STATUS_VALUES`, `isAlertStatus`, `AlertStatus` |
-| `services/case-service/src/routes/alert-case-conversion.ts` | `services/query-api/src/routes/alert-queue.ts` | claim/linkage continuity | ⚠ PARTIAL | conversion validates owner claim and links alert->case via callback, but no direct runtime queue route integration evidence |
-| `services/case-service/src/routes/cases.ts` | `services/case-service/src/domain/case.ts` | enforce invariants pre-persistence | ✓ WIRED | status assertion + domain/store error mapping present |
-| `apps/web/src/features/cases/case-workflow.ts` | `services/case-service/src/routes/cases.ts` | UI commands -> routes | ✗ NOT_WIRED | no API/transport call evidence |
-| `services/ai-assist-service/src/routes/case-ai-assist.ts` | `services/case-service/src/domain/evidence-ref.ts` | canonical evidence snapshot | ✓ WIRED | typed `EvidenceRef` snapshot path + bounded citation conversion |
-| `services/ai-assist-service/src/summary.ts` | `services/ai-assist-service/src/contracts.ts` | strict validation | ✓ WIRED | `validateAiCaseSummary` + snapshot-bound citation assertion |
-| `apps/web/src/features/cases/ai-assist-panel.ts` | `services/ai-assist-service/src/routes/case-ai-assist.ts` | panel consume/generate flow | ✗ NOT_WIRED | no API/transport call evidence |
+| `services/query-api/src/server.ts` | `services/query-api/src/routes/alert-queue.ts` | Route registration and request dispatch | ✓ WIRED | `handleAlertQueueListRequest`, `handleAlertQueueClaimRequest`, `handleAlertQueueStatusUpdateRequest` imported and used |
+| `services/case-service/src/server.ts` | `services/case-service/src/routes/alert-case-conversion.ts` | Runtime conversion endpoint wiring | ✓ WIRED | `handleAlertToCaseConversionRequest` imported and used for `/alerts/:id/convert-case` |
+| `services/case-service/src/server.ts` | `services/case-service/src/routes/cases.ts` | Runtime case command endpoint wiring | ✓ WIRED | assign/note/status/escalate handlers imported and used |
+| `services/ai-assist-service/src/server.ts` | `services/ai-assist-service/src/routes/case-ai-assist.ts` | Runtime AI assist endpoint wiring | ✓ WIRED | `handleCaseAiAssistRequest` imported and used for `/cases/:id/ai-assist` |
+| `apps/web/src/features/cases/case-workflow.ts` | `services/case-service` routes | HTTP command posts through shared client | ✓ WIRED | workflow methods call `convertAlertToCase`, `assignCase`, `addCaseNote`, `transitionCaseStatus`, `escalateCase` |
+| `apps/web/src/features/cases/ai-assist-panel.ts` | `services/ai-assist-service` route | HTTP generate/regenerate and response hydration | ✓ WIRED | panel methods call `generateCaseAiAssist` for generate/regenerate and apply returned versions |
 
 ### Requirements Coverage
 
 | Requirement | Source Plan | Description | Status | Evidence |
 | --- | --- | --- | --- | --- |
-| CASE-01 | 05-02 | prioritized queue with ownership/status | ✓ SATISFIED (contract-level) | queue list + claim/status handlers + tests |
-| CASE-02 | 05-01, 05-03 | alert->case conversion + timeline evidence | ✓ SATISFIED (contract-level) | conversion route + evidence ref/timeline seed tests |
-| CASE-03 | 05-01, 05-02, 05-03 | assign/notes/status transitions | ✓ SATISFIED (contract-level) | case store/route commands + tests |
-| CASE-04 | 05-01, 05-03 | escalation across tiers | ✓ SATISFIED (contract-level) | escalation validation in domain/store/route + tests |
-| AI-01 | 05-04 | grounded AI summary from case evidence | ✓ SATISFIED (contract-level) | summary schema + snapshot-bound citation checks |
-| AI-02 | 05-04 | AI next-step suggestions with refs | ✓ SATISFIED (contract-level) | suggestions schema + citation checks |
-| AI-03 | 05-04 | evidence refs shown with AI outputs | ✓ SATISFIED (contract-level) | output store + panel view-model evidence refs/diffs |
+| CASE-01 | 05-02, 05-05, 05-06 | Prioritized queue with ownership/status | ✓ SATISFIED | queue route + runtime server + runtime spec pass |
+| CASE-02 | 05-01, 05-03, 05-05, 05-06 | Alert-to-case conversion + timeline evidence | ✓ SATISFIED | conversion route + workflow + runtime spec pass |
+| CASE-03 | 05-01, 05-02, 05-03, 05-05, 05-06 | Assign/notes/status transitions | ✓ SATISFIED | case route/store + web workflow + runtime specs pass |
+| CASE-04 | 05-01, 05-03, 05-05, 05-06 | Tier escalation workflow | ✓ SATISFIED | escalation domain/route + runtime validation tests pass |
+| AI-01 | 05-04, 05-05, 05-06 | Grounded AI incident summary | ✓ SATISFIED | contracts + case-ai-assist route + runtime spec pass |
+| AI-02 | 05-04, 05-05, 05-06 | AI next-step suggestions with evidence | ✓ SATISFIED | suggestion schema + panel wiring + runtime spec pass |
+| AI-03 | 05-04, 05-05, 05-06 | Evidence references shown with AI outputs | ✓ SATISFIED | ai output store versions/deltas + panel view model + tests pass |
 
-**Orphaned requirements:** None found (all phase 05 requirement IDs are declared in phase 05 plans).
+**Orphaned requirements:** None (all phase 5 IDs in `REQUIREMENTS.md` are declared in phase 05 plans).
 
 ### Anti-Patterns Found
 
 | File | Line | Pattern | Severity | Impact |
 | --- | --- | --- | --- | --- |
-| `services/query-api/src/routes/alert-queue.ts` | 181 | `return null` | ℹ INFO | cursor decode branch, not a stub |
-| `services/query-api/src/routes/alerts.ts` | 243 | `return null` | ℹ INFO | ownership helper branch, not a stub |
+| `apps/web/src/features/cases/case-workflow.ts` | 155 | `return null` | ℹ INFO | intentional event mapping fallback (`mapTimelineEvent`) |
+| `services/query-api/src/routes/alert-queue.ts` | 181 | `return null` | ℹ INFO | intentional missing-record branch, not a stub |
 
 ### Human Verification Required
 
-Not applicable for this report state. Blocking wiring gaps were found first.
+Not required for automated goal verification state. Runtime wiring and deterministic contract behavior are now programmatically verified.
 
 ### Gaps Summary
 
-Phase 05 delivers strong deterministic domain, route-contract, and test coverage for queue, case workflow, and AI assist logic.  
-However, the phase goal is explicitly end-to-end analyst triage. Current evidence shows critical runtime wiring gaps:
-
-1. Phase 05 route handlers are not demonstrated as registered in runtime server composition.
-2. Web case workflow and AI assist modules are helper/state layers without backend route invocation wiring.
-
-Until those links are implemented and verified, the phase cannot be considered goal-complete.
+All previously reported Phase 05 wiring gaps are closed. Runtime server composition and frontend API wiring now exist and are covered by passing runtime-level tests. No blocker gaps remain.
 
 ---
 
-_Verified: 2026-02-27T09:45:00Z_  
+_Verified: 2026-02-27T09:46:56.8434846Z_  
 _Verifier: Claude (gsd-verifier)_
