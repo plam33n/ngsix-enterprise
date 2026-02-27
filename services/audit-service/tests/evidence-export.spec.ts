@@ -4,6 +4,62 @@ import { describe, expect, it } from "vitest";
 
 import { buildHashChain, computeBatchHash } from "../src/evidence/hash-chain";
 import { signManifest, verifyManifest } from "../src/evidence/signature";
+import { AuditWriter, InMemoryAuditEventStore } from "../src/audit-writer";
+import {
+  EvidenceExportAuthorizationError,
+  registerEvidenceExportRoutes,
+} from "../src/routes/evidence-export";
+
+function buildAuditInput(action: string, tenantId: string | null = "tenant-1") {
+  return {
+    category: "role_configuration" as const,
+    action,
+    occurredAt: "2026-02-27T10:00:00.000Z",
+    actor: {
+      userId: tenantId ? "tenant-user" : "platform-user",
+      role: tenantId ? "tenant_admin" : "platform_admin",
+      tenantId,
+      ipAddress: "10.0.0.10",
+      userAgent: "vitest",
+    },
+    scope: {
+      tenantId,
+      resourceType: "role" as const,
+      resourceId: "role-1",
+      platformWide: tenantId === null,
+    },
+    evidence: {
+      requestId: `req-${action}`,
+      reason: "test",
+    },
+  };
+}
+
+function buildEvidenceFixture() {
+  const store = new InMemoryAuditEventStore();
+  const writer = new AuditWriter(store);
+
+  writer.write(buildAuditInput("critical"));
+  writer.write(buildAuditInput("recovered"));
+  writer.write(buildAuditInput("updated", "tenant-2"));
+  writer.write(buildAuditInput("platform-incident", null));
+
+  const { privateKey, publicKey } = generateKeyPairSync("rsa", {
+    modulusLength: 2048,
+    privateKeyEncoding: { type: "pkcs1", format: "pem" },
+    publicKeyEncoding: { type: "pkcs1", format: "pem" },
+  });
+
+  const routes = registerEvidenceExportRoutes({
+    readEvents: () => writer.list(),
+    sign: {
+      keyId: "fixture-key",
+      privateKeyPem: privateKey,
+    },
+  });
+
+  return { routes, publicKey };
+}
 
 describe("evidence hash chain", () => {
   it("produces deterministic hash digests for identical batches", () => {
@@ -62,5 +118,67 @@ describe("evidence manifest signature", () => {
         signature,
       }),
     ).toBe(false);
+  });
+});
+
+describe("evidence export route", () => {
+  it("returns signed jsonl and csv artifacts with incident and export history sections", () => {
+    const { routes, publicKey } = buildEvidenceFixture();
+
+    const first = routes.exportEvidencePackage({
+      actor: { userId: "tenant-admin-1", role: "tenant_admin", tenantId: "tenant-1" },
+      exportedAt: "2026-02-27T11:00:00.000Z",
+    });
+
+    expect(first.status).toBe(200);
+    expect(first.contentType).toBe("application/json");
+    expect(first.body.artifacts.jsonl).toContain("\"section\":\"audit_trail\"");
+    expect(first.body.artifacts.jsonl).toContain("\"section\":\"incident_log\"");
+    expect(first.body.artifacts.csv).toContain("section,id,occurred_at,tenant_id,category,action,payload");
+    expect(first.body.manifest.sections.incidentLog).toBeGreaterThan(0);
+    expect(first.body.manifest.sections.exportHistory).toBe(0);
+    expect(
+      verifyManifest({
+        payload: {
+          exportId: first.body.manifest.exportId,
+          packageVersion: first.body.manifest.packageVersion,
+          exportedAt: first.body.manifest.exportedAt,
+          scope: first.body.manifest.scope,
+          tenantId: first.body.manifest.tenantId,
+          sections: first.body.manifest.sections,
+          chainOfCustody: first.body.manifest.chainOfCustody,
+        },
+        publicKeyPem: publicKey,
+        signature: first.body.manifest.signing,
+      }),
+    ).toBe(true);
+
+    const second = routes.exportEvidencePackage({
+      actor: { userId: "tenant-admin-1", role: "tenant_admin", tenantId: "tenant-1" },
+      exportedAt: "2026-02-27T11:05:00.000Z",
+    });
+
+    expect(second.body.manifest.sections.exportHistory).toBe(1);
+    expect(second.body.artifacts.jsonl).toContain("\"section\":\"export_history\"");
+  });
+
+  it("enforces authorization boundaries for tenant-scoped actors", () => {
+    const { routes } = buildEvidenceFixture();
+
+    expect(() =>
+      routes.exportEvidencePackage({
+        actor: { userId: "tenant-admin-1", role: "tenant_admin", tenantId: "tenant-1" },
+        tenantId: "tenant-2",
+        exportedAt: "2026-02-27T11:10:00.000Z",
+      }),
+    ).toThrow(EvidenceExportAuthorizationError);
+
+    expect(() =>
+      routes.exportEvidencePackage({
+        actor: { userId: "auditor-1", role: "auditor", tenantId: "tenant-1" },
+        platformWide: true,
+        exportedAt: "2026-02-27T11:10:00.000Z",
+      }),
+    ).toThrow(EvidenceExportAuthorizationError);
   });
 });
