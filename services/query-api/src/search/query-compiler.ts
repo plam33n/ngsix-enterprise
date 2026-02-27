@@ -22,6 +22,17 @@ export interface SearchCompileInput {
   sort?: Array<Record<string, "asc" | "desc">>;
 }
 
+export interface SearchQueryValidationIssue {
+  reason: "UNTERMINATED_QUOTE" | "UNBALANCED_PARENTHESES";
+  position: number;
+  message: string;
+}
+
+export const DEFAULT_SEARCH_SORT: Array<Record<string, "asc" | "desc">> = [
+  { "@timestamp": "desc" },
+  { "event.id": "asc" },
+];
+
 function normalizeQueryText(queryText?: string | null): string | null {
   if (typeof queryText !== "string") {
     return null;
@@ -29,6 +40,76 @@ function normalizeQueryText(queryText?: string | null): string | null {
 
   const trimmed = queryText.trim();
   return trimmed.length > 0 ? trimmed : null;
+}
+
+export function validateSearchQueryText(
+  queryText?: string | null,
+): SearchQueryValidationIssue | null {
+  const normalized = normalizeQueryText(queryText);
+  if (!normalized) {
+    return null;
+  }
+
+  let quoteOpen = false;
+  let escapeNext = false;
+  let parenthesesDepth = 0;
+
+  for (let index = 0; index < normalized.length; index += 1) {
+    const char = normalized[index];
+
+    if (escapeNext) {
+      escapeNext = false;
+      continue;
+    }
+
+    if (char === "\\") {
+      escapeNext = true;
+      continue;
+    }
+
+    if (char === "\"") {
+      quoteOpen = !quoteOpen;
+      continue;
+    }
+
+    if (quoteOpen) {
+      continue;
+    }
+
+    if (char === "(") {
+      parenthesesDepth += 1;
+      continue;
+    }
+
+    if (char === ")") {
+      if (parenthesesDepth === 0) {
+        return {
+          reason: "UNBALANCED_PARENTHESES",
+          position: index,
+          message: "search query contains an unmatched closing parenthesis",
+        };
+      }
+      parenthesesDepth -= 1;
+    }
+  }
+
+  if (quoteOpen) {
+    return {
+      reason: "UNTERMINATED_QUOTE",
+      position: normalized.length,
+      message: "search query contains an unterminated quote",
+    };
+  }
+
+  if (parenthesesDepth > 0) {
+    return {
+      reason: "UNBALANCED_PARENTHESES",
+      position: normalized.length,
+      message: "search query contains an unmatched opening parenthesis",
+    };
+  }
+
+  return null;
 }
 
 function normalizeQuickFilters(filters?: SearchQuickFilter[]): SearchQuickFilter[] {
@@ -88,7 +169,7 @@ export function compileSearchQuery(input: SearchCompileInput): OpenSearchQueryBo
   if (input.timeRange?.from && input.timeRange.to) {
     filters.push({
       range: {
-        time: {
+        "@timestamp": {
           gte: input.timeRange.from,
           lte: input.timeRange.to,
           format: "strict_date_optional_time",
@@ -112,9 +193,7 @@ export function compileSearchQuery(input: SearchCompileInput): OpenSearchQueryBo
   if (typeof input.from === "number" && Number.isFinite(input.from)) {
     compiled.from = Math.max(0, Math.floor(input.from));
   }
-  if (Array.isArray(input.sort) && input.sort.length > 0) {
-    compiled.sort = input.sort;
-  }
+  compiled.sort = Array.isArray(input.sort) && input.sort.length > 0 ? input.sort : DEFAULT_SEARCH_SORT;
 
   return compiled;
 }

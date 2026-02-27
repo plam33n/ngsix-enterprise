@@ -6,7 +6,7 @@ const ROUTE_FILES = [
   "../src/routes/search.ts",
   "../src/routes/alerts.ts",
   "../src/routes/alert-queue.ts",
-  "../../../case-service/src/routes/cases.ts",
+  "../../case-service/src/routes/cases.ts",
 ];
 
 const FORBIDDEN_TOKENS = [

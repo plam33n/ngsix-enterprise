@@ -3,14 +3,38 @@ import {
   resolveActiveTenantContext,
   ResolveActiveTenantInput,
 } from "../tenant-context";
-import { compileSearchQuery, SearchQuickFilter, SearchTimeRangeInput } from "../search/query-compiler";
-import { applyTenantScope, OpenSearchQueryBody } from "../search/query-scope";
+import {
+  compileSearchQuery,
+  DEFAULT_SEARCH_SORT,
+  SearchQuickFilter,
+  SearchTimeRangeInput,
+  validateSearchQueryText,
+} from "../search/query-compiler";
+import { applyTenantScope, OpenSearchQueryBody, TenantScopeViolationError } from "../search/query-scope";
 import { resolveTierRoute, TierRouteResolution } from "../search/tier-router";
+import {
+  createSearchTraceId,
+  enforceResultTenantIsolation,
+  ensureOpenSearchIndexPattern,
+  mapSearchExecutionError,
+  SearchExecutionResult,
+  SearchRouteErrorEnvelope,
+  SearchRouteKnownError,
+  SearchRouteSuccessEnvelope,
+  toSearchErrorEnvelope,
+  toSearchExecutionResult,
+  toSearchSuccessEnvelope,
+} from "../search/runtime-contract";
+
+const DEFAULT_PAGE_FROM = 0;
+const DEFAULT_PAGE_SIZE = 25;
+const MAX_PAGE_SIZE = 100;
 
 export interface SearchRouteRequest {
   memberships: ResolveActiveTenantInput["memberships"];
   requestedTenantId?: string | null;
   lastUsedTenantId?: string | null;
+  traceId?: string | null;
   queryText?: string | null;
   quickFilters?: SearchQuickFilter[];
   timeRange?: SearchTimeRangeInput | null;
@@ -21,6 +45,7 @@ export interface SearchRouteRequest {
 
 export interface SearchExecutionInput {
   tenantId: string;
+  traceId: string;
   indexPattern: string;
   tierRoute: TierRouteResolution;
   body: OpenSearchQueryBody;
@@ -28,28 +53,17 @@ export interface SearchExecutionInput {
 
 export type SearchExecutor<T> = (input: SearchExecutionInput) => Promise<T> | T;
 
-export interface SearchRouteSuccess<T = unknown> {
-  ok: true;
-  activeTenantId: string;
-  routing: {
-    indexPattern: string;
-    tiers: TierRouteResolution["tiers"];
-    requestedRange: TierRouteResolution["requestedRange"];
-  };
-  scopedBody: OpenSearchQueryBody;
-  data: T;
+export interface SearchRouteSuccess<T = Record<string, unknown>> {
+  status: 200;
+  body: SearchRouteSuccessEnvelope<T>;
 }
 
 export interface SearchRouteError {
-  ok: false;
-  status: 400 | 403;
-  error: {
-    code: "TenantContextRequired" | "TenantAccessDenied";
-    message: string;
-  };
+  status: 400 | 403 | 503 | 504;
+  body: SearchRouteErrorEnvelope;
 }
 
-export type SearchRouteResult<T = unknown> = SearchRouteSuccess<T> | SearchRouteError;
+export type SearchRouteResult<T = Record<string, unknown>> = SearchRouteSuccess<T> | SearchRouteError;
 
 function defaultTimeRange(nowInput: Date = new Date()): SearchTimeRangeInput {
   const now = nowInput.getTime();
@@ -60,73 +74,135 @@ function defaultTimeRange(nowInput: Date = new Date()): SearchTimeRangeInput {
   };
 }
 
-function mapActiveTenantError(error: ActiveTenantContextError): SearchRouteError {
-  if (error.code === "TENANT_CONTEXT_REQUIRED" || error.code === "NO_QUERYABLE_TENANTS") {
-    return {
-      ok: false,
-      status: 400,
-      error: {
-        code: "TenantContextRequired",
-        message: "active tenant context is required for search queries",
-      },
-    };
+function normalizePageFrom(from?: number): number {
+  if (typeof from !== "number" || !Number.isFinite(from)) {
+    return DEFAULT_PAGE_FROM;
+  }
+  return Math.max(0, Math.floor(from));
+}
+
+function normalizePageSize(size?: number): number {
+  if (typeof size !== "number" || !Number.isFinite(size)) {
+    return DEFAULT_PAGE_SIZE;
+  }
+  return Math.max(1, Math.min(MAX_PAGE_SIZE, Math.floor(size)));
+}
+
+function mapTenantResolutionError(error: ActiveTenantContextError): SearchRouteKnownError {
+  return new SearchRouteKnownError(
+    403,
+    "TENANT_ACCESS_DENIED",
+    error.code === "TENANT_CONTEXT_REQUIRED"
+      ? "active tenant context is required for search queries"
+      : error.message,
+    {
+      reason: error.code,
+    },
+  );
+}
+
+function mapValidationError(issue: ReturnType<typeof validateSearchQueryText>): SearchRouteKnownError | null {
+  if (!issue) {
+    return null;
   }
 
+  return new SearchRouteKnownError(400, "SEARCH_QUERY_INVALID", issue.message, {
+    reason: issue.reason,
+    position: issue.position,
+  });
+}
+
+function asRuntimeError(error: unknown): SearchRouteKnownError {
+  if (error instanceof SearchRouteKnownError) {
+    return error;
+  }
+  if (error instanceof TenantScopeViolationError) {
+    return new SearchRouteKnownError(403, "TENANT_ACCESS_DENIED", error.message);
+  }
+  return mapSearchExecutionError(error);
+}
+
+async function executeRuntimeSearch<T>(
+  request: SearchRouteRequest,
+  activeTenantId: string,
+  traceId: string,
+  executeSearch: SearchExecutor<T>,
+): Promise<SearchRouteResult> {
+  const requestedRange = request.timeRange ?? defaultTimeRange();
+  const tierRoute = resolveTierRoute(requestedRange);
+  ensureOpenSearchIndexPattern(tierRoute.indexPattern);
+
+  const from = normalizePageFrom(request.from);
+  const size = normalizePageSize(request.size);
+  const sort = Array.isArray(request.sort) && request.sort.length > 0 ? request.sort : DEFAULT_SEARCH_SORT;
+
+  const compiledBody = compileSearchQuery({
+    queryText: request.queryText,
+    quickFilters: request.quickFilters,
+    timeRange: requestedRange,
+    size,
+    from,
+    sort,
+  });
+
+  const scopedBody = applyTenantScope(compiledBody, activeTenantId);
+  const backendPayload = await executeSearch({
+    tenantId: activeTenantId,
+    traceId,
+    indexPattern: tierRoute.indexPattern,
+    tierRoute,
+    body: scopedBody,
+  });
+
+  const normalized: SearchExecutionResult<Record<string, unknown>> = toSearchExecutionResult(backendPayload);
+  enforceResultTenantIsolation(normalized.items, activeTenantId);
+
   return {
-    ok: false,
-    status: 403,
-    error: {
-      code: "TenantAccessDenied",
-      message: error.message,
-    },
+    status: 200,
+    body: toSearchSuccessEnvelope({
+      traceId,
+      tenantId: activeTenantId,
+      from,
+      size,
+      sort,
+      result: normalized,
+    }),
   };
 }
 
 export async function handleSearchRequest<T>(
   request: SearchRouteRequest,
   executeSearch: SearchExecutor<T>,
-): Promise<SearchRouteResult<T>> {
-  let activeTenant: ReturnType<typeof resolveActiveTenantContext>;
+): Promise<SearchRouteResult> {
+  const traceId = createSearchTraceId(request.traceId);
+
+  let activeTenantId: string | null = null;
   try {
-    activeTenant = resolveActiveTenantContext({
+    const activeTenant = resolveActiveTenantContext({
       memberships: request.memberships,
       requestedTenantId: request.requestedTenantId,
       lastUsedTenantId: request.lastUsedTenantId,
     });
-  } catch (error) {
-    if (error instanceof ActiveTenantContextError) {
-      return mapActiveTenantError(error);
+    activeTenantId = activeTenant.tenant_id;
+
+    const validationError = mapValidationError(validateSearchQueryText(request.queryText));
+    if (validationError) {
+      return toSearchErrorEnvelope({
+        traceId,
+        tenantId: activeTenantId,
+        error: validationError,
+      });
     }
-    throw error;
+
+    return await executeRuntimeSearch(request, activeTenantId, traceId, executeSearch);
+  } catch (error) {
+    const normalized = error instanceof ActiveTenantContextError
+      ? mapTenantResolutionError(error)
+      : asRuntimeError(error);
+    return toSearchErrorEnvelope({
+      traceId,
+      tenantId: activeTenantId,
+      error: normalized,
+    });
   }
-
-  const requestedRange = request.timeRange ?? defaultTimeRange();
-  const tierRoute = resolveTierRoute(requestedRange);
-  const compiledBody = compileSearchQuery({
-    queryText: request.queryText,
-    quickFilters: request.quickFilters,
-    timeRange: requestedRange,
-    size: request.size,
-    from: request.from,
-    sort: request.sort,
-  });
-  const scopedBody = applyTenantScope(compiledBody, activeTenant.tenant_id);
-  const data = await executeSearch({
-    tenantId: activeTenant.tenant_id,
-    indexPattern: tierRoute.indexPattern,
-    tierRoute,
-    body: scopedBody,
-  });
-
-  return {
-    ok: true,
-    activeTenantId: activeTenant.tenant_id,
-    routing: {
-      indexPattern: tierRoute.indexPattern,
-      tiers: tierRoute.tiers,
-      requestedRange: tierRoute.requestedRange,
-    },
-    scopedBody,
-    data,
-  };
 }
