@@ -51,6 +51,10 @@ describe("rule lifecycle routes", () => {
     const routes = registerRuleRoutes({
       resolveTenantState: () => "active",
       versionStore,
+      loadRecentEvents: () => [
+        { event_type: "auth_failure", host: "ws-1" },
+        { event_type: "process_start", host: "ws-2" },
+      ],
       actorUserId: "engineer-a",
       now: () => "2026-02-27T10:00:00.000Z",
     });
@@ -58,12 +62,24 @@ describe("rule lifecycle routes", () => {
     await routes.createRuleDraft({
       tenantId: "tenant-1",
       ruleId: "rule-2",
-      changes: { name: "Impossible Travel", enabled: false },
+      changes: {
+        name: "Impossible Travel",
+        detection: {
+          all: [{ field: "event_type", equals: "auth_failure" }],
+        },
+        minDryRunMatches: 1,
+      },
     });
     await routes.editRuleDraft({
       tenantId: "tenant-1",
       ruleId: "rule-2",
-      changes: { name: "Impossible Travel tuned", enabled: false },
+      changes: {
+        name: "Impossible Travel tuned",
+        detection: {
+          all: [{ field: "event_type", equals: "auth_failure" }],
+        },
+        minDryRunMatches: 1,
+      },
     });
 
     const activated = await routes.activateRule({
@@ -106,6 +122,85 @@ describe("rule lifecycle routes", () => {
       },
     });
     expect(versionStore.listRuleVersions("tenant-1", "rule-2")).toHaveLength(2);
+  });
+
+  it("returns validation error when activate preflight fails syntax checks", async () => {
+    const versionStore = new InMemoryRuleVersionStore();
+    const routes = registerRuleRoutes({
+      resolveTenantState: () => "active",
+      versionStore,
+      loadRecentEvents: () => [{ event_type: "auth_failure" }],
+    });
+
+    await routes.createRuleDraft({
+      tenantId: "tenant-1",
+      ruleId: "rule-validation",
+      changes: {
+        name: "invalid rule",
+        detection: {},
+      },
+    });
+
+    const response = await routes.activateRule({
+      tenantId: "tenant-1",
+      ruleId: "rule-validation",
+      version: 1,
+      expectedPointer: {
+        seqNo: 0,
+        primaryTerm: 1,
+      },
+    });
+
+    expect(response).toMatchObject({
+      ok: false,
+      status: 400,
+      error: {
+        code: "RULE_VALIDATION_FAILED",
+        tenantId: "tenant-1",
+      },
+    });
+    expect(versionStore.getRuleActivePointer("tenant-1", "rule-validation").version).toBeNull();
+  });
+
+  it("returns dry-run error when activate preflight does not meet minimum matches", async () => {
+    const versionStore = new InMemoryRuleVersionStore();
+    const routes = registerRuleRoutes({
+      resolveTenantState: () => "active",
+      versionStore,
+      loadRecentEvents: () => [{ event_type: "process_start" }],
+    });
+
+    await routes.createRuleDraft({
+      tenantId: "tenant-1",
+      ruleId: "rule-dry-run",
+      changes: {
+        name: "dry-run gated rule",
+        detection: {
+          all: [{ field: "event_type", equals: "auth_failure" }],
+        },
+        minDryRunMatches: 1,
+      },
+    });
+
+    const response = await routes.activateRule({
+      tenantId: "tenant-1",
+      ruleId: "rule-dry-run",
+      version: 1,
+      expectedPointer: {
+        seqNo: 0,
+        primaryTerm: 1,
+      },
+    });
+
+    expect(response).toMatchObject({
+      ok: false,
+      status: 400,
+      error: {
+        code: "RULE_DRY_RUN_FAILED",
+        tenantId: "tenant-1",
+      },
+    });
+    expect(versionStore.getRuleActivePointer("tenant-1", "rule-dry-run").version).toBeNull();
   });
 
   it.each(["suspended", "archived"] as const)(

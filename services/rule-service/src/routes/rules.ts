@@ -9,6 +9,12 @@ import {
   InMemoryRuleVersionStore,
   PointerConflictError,
 } from "../rules/rule-version-store";
+import {
+  RuleDryRunError,
+  RuleValidationError,
+  runRuleDryRun,
+  validateRuleSyntax,
+} from "../rules/rule-validation";
 
 export interface RuleAuditWriter {
   write(input: AuditEventInput): unknown;
@@ -29,6 +35,11 @@ export type RuleMutationHandler<T> = (request: RuleMutationRequest) => T | Promi
 export interface RuleRouteDependencies {
   resolveTenantState: ResolveTenantState;
   versionStore?: InMemoryRuleVersionStore;
+  loadRecentEvents?: (
+    tenantId: string,
+    ruleId: string,
+  ) => Array<Record<string, unknown>> | Promise<Array<Record<string, unknown>>>;
+  dryRunSampleLimit?: number;
   auditWriter?: RuleAuditWriter;
   now?: () => string;
   actorUserId?: string;
@@ -49,7 +60,9 @@ export interface RuleRouteError {
       | "TENANT_WRITE_BLOCKED"
       | "RULE_VERSION_NOT_FOUND"
       | "RULE_ACTIVATION_CONFLICT"
-      | "RULE_DEACTIVATION_CONFLICT";
+      | "RULE_DEACTIVATION_CONFLICT"
+      | "RULE_VALIDATION_FAILED"
+      | "RULE_DRY_RUN_FAILED";
     message: string;
     tenantId: string;
     state?: "suspended" | "archived";
@@ -201,6 +214,9 @@ async function assertWritable(
 
 export function registerRuleRoutes(dependencies: RuleRouteDependencies): RuleRoutes {
   const versionStore = dependencies.versionStore ?? new InMemoryRuleVersionStore();
+  const loadRecentEvents =
+    dependencies.loadRecentEvents ?? (async () => [] as Array<Record<string, unknown>>);
+  const dryRunSampleLimit = dependencies.dryRunSampleLimit ?? 500;
   const now = dependencies.now ?? (() => new Date().toISOString());
   const defaultActor = dependencies.actorUserId ?? "system";
 
@@ -267,7 +283,25 @@ export function registerRuleRoutes(dependencies: RuleRouteDependencies): RuleRou
         return writeError;
       }
 
+      const targetVersion = versionStore
+        .listRuleVersions(request.tenantId, request.ruleId)
+        .find((candidate) => candidate.metadata.version === request.version);
+      if (!targetVersion) {
+        return {
+          ok: false,
+          status: 404,
+          error: {
+            code: "RULE_VERSION_NOT_FOUND",
+            message: "Rule version does not exist.",
+            tenantId: request.tenantId,
+          },
+        };
+      }
+
       try {
+        const parsed = validateRuleSyntax(targetVersion.definition);
+        const recentEvents = await loadRecentEvents(request.tenantId, request.ruleId);
+        const dryRun = runRuleDryRun(parsed, recentEvents, dryRunSampleLimit);
         const pointer = versionStore.activateRuleVersion({
           tenantId: request.tenantId,
           id: request.ruleId,
@@ -284,6 +318,7 @@ export function registerRuleRoutes(dependencies: RuleRouteDependencies): RuleRou
             ruleId: request.ruleId,
             changes: {
               version: request.version,
+              dryRun,
               activePointer: pointer,
             },
           },
@@ -301,6 +336,30 @@ export function registerRuleRoutes(dependencies: RuleRouteDependencies): RuleRou
           },
         };
       } catch (error) {
+        if (error instanceof RuleValidationError) {
+          return {
+            ok: false,
+            status: 400,
+            error: {
+              code: "RULE_VALIDATION_FAILED",
+              message: error.message,
+              tenantId: request.tenantId,
+            },
+          };
+        }
+
+        if (error instanceof RuleDryRunError) {
+          return {
+            ok: false,
+            status: 400,
+            error: {
+              code: "RULE_DRY_RUN_FAILED",
+              message: error.message,
+              tenantId: request.tenantId,
+            },
+          };
+        }
+
         return toRuleVersionError(error, request.tenantId, "activate");
       }
     },
