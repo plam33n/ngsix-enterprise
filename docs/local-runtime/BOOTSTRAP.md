@@ -14,6 +14,9 @@ This command:
 - waits until every required service reports `healthy`,
 - exits non-zero if any service remains unhealthy.
 
+For stack-baseline reconciliation details and approved local deltas, see:
+- `.planning/phases/08-local-runtime-bootstrap-release-hygiene/08-STACK-ALIGNMENT.md`
+
 ## What "Stack Up" Means
 
 `stack up` is true only when all required services are healthy:
@@ -24,6 +27,16 @@ This command:
 - `redis`
 - `api-runtime`
 - `web-runtime`
+
+Optional baseline component profile:
+- `flink-jobmanager`
+- `flink-taskmanager`
+
+Run with:
+
+```powershell
+docker compose -f infra/compose/compose.yaml --profile flink up -d
+```
 
 ## Validate Contract (No Startup)
 

@@ -107,3 +107,25 @@ services:
       interval: 10s
       timeout: 5s
       retries: 20
+
+  flink-jobmanager:
+    image: flink:2.1.1
+    profiles: ["flink"]
+    command: jobmanager
+    environment:
+      FLINK_PROPERTIES: |
+        jobmanager.rpc.address: flink-jobmanager
+    ports:
+      - "8081:8081"
+
+  flink-taskmanager:
+    image: flink:2.1.1
+    profiles: ["flink"]
+    command: taskmanager
+    depends_on:
+      flink-jobmanager:
+        condition: service_started
+    environment:
+      FLINK_PROPERTIES: |
+        jobmanager.rpc.address: flink-jobmanager
+        taskmanager.numberOfTaskSlots: 2
