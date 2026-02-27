@@ -6,15 +6,15 @@ current_phase: 5
 current_phase_name: Alert Triage, Case Workflow & AI Assist
 current_plan: 4
 status: verifying
-stopped_at: Completed 05-alert-triage-case-workflow-ai-assist-05-PLAN.md
-last_updated: "2026-02-27T09:34:38.777Z"
+stopped_at: Completed 05-alert-triage-case-workflow-ai-assist-06-PLAN.md
+last_updated: "2026-02-27T09:44:18.671Z"
 last_activity: 2026-02-27
 progress:
   total_phases: 6
-  completed_phases: 4
+  completed_phases: 5
   total_plans: 26
-  completed_plans: 25
-  percent: 96
+  completed_plans: 26
+  percent: 100
 ---
 
 
@@ -38,7 +38,7 @@ See: .planning/PROJECT.md (updated 2026-02-26)
 **Status:** Phase complete — ready for verification
 **Last Activity:** 2026-02-27
 **Last Activity Description:** Completed Phase 05 Plan 01
-**Progress:** [██████████] 96%
+**Progress:** [██████████] 100%
 
 ## Performance Metrics
 
@@ -82,6 +82,7 @@ See: .planning/PROJECT.md (updated 2026-02-26)
 | Phase 05-alert-triage-case-workflow-ai-assist P02 | 4 min | 3 tasks | 5 files |
 | Phase 05-alert-triage-case-workflow-ai-assist P03 | 4 min | 3 tasks | 6 files |
 | Phase 05-alert-triage-case-workflow-ai-assist P04 | 4 min | 3 tasks | 8 files |
+| Phase 05-alert-triage-case-workflow-ai-assist P06 | 6 min | 3 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -161,6 +162,8 @@ Recent decisions affecting current work:
 - [Phase 05-alert-triage-case-workflow-ai-assist]: Case AI panel remains advisory-only and never enables autonomous execution actions.
 - [Phase 05-alert-triage-case-workflow-ai-assist]: Runtime integration tests assert deterministic success/error envelopes at server entrypoints to mirror route-contract behavior.
 - [Phase 05-alert-triage-case-workflow-ai-assist]: Service runtimes expose explicit request-path dispatch and delegate business logic to existing route handlers only.
+- [Phase 05-alert-triage-case-workflow-ai-assist]: Case workflow actions now depend on backend command responses for case head/timeline updates, preserving deterministic UI error mappings.
+- [Phase 05-alert-triage-case-workflow-ai-assist]: AI panel generate/regenerate actions execute through a shared client and hydrate version/citation state from runtime envelopes while remaining advisory-only.
 
 ### Pending Todos
 
@@ -172,7 +175,7 @@ None yet.
 
 ## Session Continuity
 
-**Last session:** 2026-02-27T09:34:38.771Z
-**Last Date:** 2026-02-27T09:34:38.771Z
-**Stopped At:** Completed 05-alert-triage-case-workflow-ai-assist-05-PLAN.md
+**Last session:** 2026-02-27T09:44:18.668Z
+**Last Date:** 2026-02-27T09:44:18.668Z
+**Stopped At:** Completed 05-alert-triage-case-workflow-ai-assist-06-PLAN.md
 **Resume File:** None
