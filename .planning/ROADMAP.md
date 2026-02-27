@@ -21,6 +21,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 7: Human Validation & E2E Sign-off** - Close human-needed UX/runtime validations for search and detection analyst flows. (completed 2026-02-27)
 - [x] **Phase 8: Local Runtime Bootstrap & Release Hygiene** - Add runnable local stack bootstrap and finalize roadmap/doc consistency for milestone closure. (completed 2026-02-27 after gap closure 08-05/08-06)
 - [x] **Phase 9: Product Runtime Hardening** - Convert validation runtime into a production-like SIEM runtime with real UI state, real service dependencies, and reproducible end-to-end flows. (completed 2026-02-27)
+- [x] **Phase 10: Search Productization E2E (real UI + real API + OpenSearch)** - Implement product-grade Search E2E and remove runtime simplifications from search UI/API paths. (completed 2026-02-27)
 
 ## Phase Details
 
@@ -184,6 +185,7 @@ Phases execute in numeric order: 1 -> 1.1 -> 1.2 -> 2 -> 2.1 -> 3
 | 7. Human Validation & E2E Sign-off | 4/4 | Complete    | 2026-02-27 |
 | 8. Local Runtime Bootstrap & Release Hygiene | 6/6 | Complete    | 2026-02-27 |
 | 9. Product Runtime Hardening | 4/4 | Complete    | 2026-02-27 |
+| 10. Search Productization E2E (real UI + real API + OpenSearch) | 3/3 | Complete    | 2026-02-27 |
 
 ### Phase 9: Product Runtime Hardening
 
@@ -208,5 +210,27 @@ Plans:
 - [x] 09-03-PLAN.md - Centralized auth and tenant policy enforcement confirmation across runtime APIs
 - [x] 09-04-PLAN.md - Canonical deterministic runtime E2E command and acceptance artifact bundle
 
+### Phase 10: Search Productization E2E (real UI + real API + OpenSearch)
+
+**Goal:** Implement product-grade Search E2E and remove runtime simplifications from search UI/API paths.
+**Requirements Intent**:
+- Real web search UI with filters, result table, pagination, and deterministic error states.
+- Query API wired to real OpenSearch indexes only (no hardcoded/runtime fallback).
+- Tenant-safe enforcement and deterministic errors preserved across query execution.
+- Deterministic acceptance checks for query correctness, pagination non-overlap, and response field contract.
+**Requirements**: SRCH-01, SRCH-03
+**Depends on:** Phase 9
+**Plans:** 3 plans
+**Success Criteria** (what must be TRUE):
+  1. Search UI supports filter editing, result table rendering, pagination controls, and deterministic user-visible error states under invalid query/runtime failure conditions.
+  2. Search query API reads from configured OpenSearch indexes and fails deterministically when index dependencies are unavailable or misconfigured; no runtime fallback payload path exists.
+  3. Tenant context enforcement remains strict and cross-tenant access attempts fail with deterministic authorization envelopes.
+  4. Deterministic acceptance checks validate query correctness against seeded fixtures, prove pagination page non-overlap, and assert response field-contract stability for required fields.
+
+Plans:
+- [x] 10-01-PLAN.md - Harden backend search runtime path (OpenSearch-only, deterministic envelope/error contracts, strict tenant guards)
+- [x] 10-02-PLAN.md - Deliver product-grade web search state/client model with explicit execute and deterministic pagination/error behavior
+- [x] 10-03-PLAN.md - Add deterministic fixtures plus integration/e2e acceptance checks for query correctness and page non-overlap
+
 ---
-*Last updated: 2026-02-27 after Phase 9 execution and verification sync*
+*Last updated: 2026-02-27 after Phase 10 completion*

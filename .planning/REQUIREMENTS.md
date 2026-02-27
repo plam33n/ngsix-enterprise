@@ -95,9 +95,9 @@
 | ING-03 | Phase 2: Ingestion & Normalization Foundation | Complete |
 | ING-04 | Phase 2: Ingestion & Normalization Foundation | Complete |
 | ING-05 | Phase 2: Ingestion & Normalization Foundation | Complete |
-| SRCH-01 | Phase 3: Search & Investigation Experience | Complete |
+| SRCH-01 | Phase 10: Search Productization E2E (real UI + real API + OpenSearch) | Complete |
 | SRCH-02 | Phase 3: Search & Investigation Experience | Complete |
-| SRCH-03 | Phase 3: Search & Investigation Experience | Complete |
+| SRCH-03 | Phase 10: Search Productization E2E (real UI + real API + OpenSearch) | Complete |
 | SRCH-04 | Phase 3: Search & Investigation Experience | Complete |
 | SRCH-05 | Phase 3: Search & Investigation Experience | Complete |
 | DET-01 | Phase 4: Detection & Correlation Engine | Complete |
@@ -123,4 +123,4 @@
 
 ---
 *Requirements defined: 2026-02-26*
-*Last updated: 2026-02-27 after Phase 06 Plan 01 completion*
+*Last updated: 2026-02-27 after Phase 10 completion*
