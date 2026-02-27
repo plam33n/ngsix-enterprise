@@ -140,11 +140,11 @@ Plans:
   1. Search/investigation UX flows are manually validated with recorded pass/fail evidence.
   2. Detection alert-detail UX and prod-like idempotency checks are executed with explicit outcomes.
   3. Any residual validation failures are converted into structured gap closure plans.
-**Plans**: TBD
+**Plans**: 2 plans
 
 Plans:
-- [ ] 07-01: Human validation script + evidence capture for search and dashboard flows
-- [ ] 07-02: Human/prod-like validation for detection alert detail and dedupe/idempotency behavior
+- [ ] 07-01-PLAN.md - Preflight baseline reconciliation plus deterministic search/dashboard validation matrix and environment scripts
+- [ ] 07-02-PLAN.md - Detection/alert-detail/dedupe human validation execution, evidence indexing, and sign-off decision gate
 
 ### Phase 8: Local Runtime Bootstrap & Release Hygiene
 **Goal**: Provide a runnable local stack and final documentation hygiene for real end-to-end milestone checks.
