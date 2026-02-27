@@ -39,9 +39,9 @@
 ### Alert Triage & Cases
 
 - [ ] **CASE-01**: Analyst can view a prioritized alert queue with ownership and status.
-- [ ] **CASE-02**: Analyst can convert alerts into cases and maintain investigation timeline evidence.
-- [ ] **CASE-03**: Analyst can assign cases, add notes, and track status transitions.
-- [ ] **CASE-04**: Team lead can escalate cases across support tiers.
+- [x] **CASE-02**: Analyst can convert alerts into cases and maintain investigation timeline evidence.
+- [x] **CASE-03**: Analyst can assign cases, add notes, and track status transitions.
+- [x] **CASE-04**: Team lead can escalate cases across support tiers.
 
 ### AI Investigation Assist
 
@@ -106,9 +106,9 @@
 | DET-04 | Phase 4: Detection & Correlation Engine | Complete |
 | DET-05 | Phase 4: Detection & Correlation Engine | Complete |
 | CASE-01 | Phase 5: Alert Triage, Case Workflow & AI Assist | Pending |
-| CASE-02 | Phase 5: Alert Triage, Case Workflow & AI Assist | Pending |
-| CASE-03 | Phase 5: Alert Triage, Case Workflow & AI Assist | Pending |
-| CASE-04 | Phase 5: Alert Triage, Case Workflow & AI Assist | Pending |
+| CASE-02 | Phase 5: Alert Triage, Case Workflow & AI Assist | Complete |
+| CASE-03 | Phase 5: Alert Triage, Case Workflow & AI Assist | Complete |
+| CASE-04 | Phase 5: Alert Triage, Case Workflow & AI Assist | Complete |
 | AI-01 | Phase 5: Alert Triage, Case Workflow & AI Assist | Pending |
 | AI-02 | Phase 5: Alert Triage, Case Workflow & AI Assist | Pending |
 | AI-03 | Phase 5: Alert Triage, Case Workflow & AI Assist | Pending |

@@ -2,19 +2,19 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-current_phase: 4
-current_phase_name: Detection & Correlation Engine
-current_plan: Not started
-status: completed
-stopped_at: Phase 5 context gathered
-last_updated: "2026-02-27T08:00:25.553Z"
+current_phase: 5
+current_phase_name: Alert Triage, Case Workflow & AI Assist
+current_plan: "02"
+status: in_progress
+stopped_at: Completed 05-01-PLAN.md
+last_updated: "2026-02-27T08:19:27.052Z"
 last_activity: 2026-02-27
 progress:
   total_phases: 6
   completed_phases: 4
-  total_plans: 20
-  completed_plans: 20
-  percent: 100
+  total_plans: 24
+  completed_plans: 21
+  percent: 88
 ---
 
 
@@ -26,19 +26,19 @@ progress:
 See: .planning/PROJECT.md (updated 2026-02-26)
 
 **Core value:** Ingest and normalize high-volume raw security events reliably so analysts can search everything and operate effective rules/alerts on top.
-**Current focus:** Phase 4: Detection & Correlation Engine
+**Current focus:** Phase 5: Alert Triage, Case Workflow & AI Assist
 
 ## Current Position
 
-**Current Phase:** 4
-**Current Phase Name:** Detection & Correlation Engine
+**Current Phase:** 5
+**Current Phase Name:** Alert Triage, Case Workflow & AI Assist
 **Total Phases:** 6
-**Current Plan:** Not started
+**Current Plan:** 02
 **Total Plans in Phase:** 4
-**Status:** Milestone complete
+**Status:** In progress
 **Last Activity:** 2026-02-27
-**Last Activity Description:** Phase 4 complete
-**Progress:** [██████████] 100%
+**Last Activity Description:** Completed Phase 05 Plan 01
+**Progress:** [█████████░] 88%
 
 ## Performance Metrics
 
@@ -78,6 +78,7 @@ See: .planning/PROJECT.md (updated 2026-02-26)
 | Phase 04-detection-correlation-engine P02 | 5 min | 3 tasks | 7 files |
 | Phase 04-detection-correlation-engine P03 | 5 min | 3 tasks | 7 files |
 | Phase 04-detection-correlation-engine P04 | 3 min | 3 tasks | 5 files |
+| Phase 05-alert-triage-case-workflow-ai-assist P01 | 3 min | 3 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -143,6 +144,9 @@ Recent decisions affecting current work:
 - [Phase 04-detection-correlation-engine]: Suppression reopen eligibility is deterministic: emit in-window only when severity increases or critical-context hash changes. — Keeps suppression behavior auditable and prevents non-deterministic reopen noise.
 - [Phase 04-detection-correlation-engine]: Alert detail contracts normalize rule_pack_id into analyst-facing metadata.rule_pack while preserving rule_version, correlation_run_id, and evaluated_at.
 - [Phase 04-detection-correlation-engine]: Evidence deep links are generated per evidence event with tenantId, eventIds, and optional bounded time-range parameters for tenant-safe search pivots.
+- [Phase 05-alert-triage-case-workflow-ai-assist]: Case statuses are enforced by a fixed domain transition graph and stable CASE_STATUS_TRANSITION_INVALID error semantics.
+- [Phase 05-alert-triage-case-workflow-ai-assist]: Case writes use optimistic concurrency on head.version and always append immutable timeline events.
+- [Phase 05-alert-triage-case-workflow-ai-assist]: Escalation requires reason, targetSeverity, destination.owner, and destination.tier in both schema and domain validation.
 
 ### Pending Todos
 
@@ -154,7 +158,7 @@ None yet.
 
 ## Session Continuity
 
-**Last session:** 2026-02-27T08:00:25.551Z
-**Last Date:** 2026-02-27T08:00:25.551Z
-**Stopped At:** Phase 5 context gathered
-**Resume File:** .planning/phases/05-alert-triage-case-workflow-ai-assist/05-CONTEXT.md
+**Last session:** 2026-02-27T08:19:27.052Z
+**Last Date:** 2026-02-27T08:19:27.052Z
+**Stopped At:** Completed 05-alert-triage-case-workflow-ai-assist-01-PLAN.md
+**Resume File:** .planning/phases/05-alert-triage-case-workflow-ai-assist/05-02-PLAN.md
