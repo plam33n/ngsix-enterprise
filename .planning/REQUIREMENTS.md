@@ -30,10 +30,10 @@
 
 ### Detection & Correlation
 
-- [ ] **DET-01**: Detection engineer can create, edit, enable, and disable correlation rules.
+- [x] **DET-01**: Detection engineer can create, edit, enable, and disable correlation rules.
 - [ ] **DET-02**: Platform can execute event-time correlation across normalized events and handle out-of-order events.
 - [ ] **DET-03**: Platform can apply deduplication and suppression to reduce duplicate alerts.
-- [ ] **DET-04**: Detection engineer can manage versioned detection content/rule packs.
+- [x] **DET-04**: Detection engineer can manage versioned detection content/rule packs.
 - [ ] **DET-05**: Alert includes explainable correlation context and linked evidence.
 
 ### Alert Triage & Cases
@@ -100,10 +100,10 @@
 | SRCH-03 | Phase 3: Search & Investigation Experience | Complete |
 | SRCH-04 | Phase 3: Search & Investigation Experience | Complete |
 | SRCH-05 | Phase 3: Search & Investigation Experience | Complete |
-| DET-01 | Phase 4: Detection & Correlation Engine | Pending |
+| DET-01 | Phase 4: Detection & Correlation Engine | Complete |
 | DET-02 | Phase 4: Detection & Correlation Engine | Pending |
 | DET-03 | Phase 4: Detection & Correlation Engine | Pending |
-| DET-04 | Phase 4: Detection & Correlation Engine | Pending |
+| DET-04 | Phase 4: Detection & Correlation Engine | Complete |
 | DET-05 | Phase 4: Detection & Correlation Engine | Pending |
 | CASE-01 | Phase 5: Alert Triage, Case Workflow & AI Assist | Pending |
 | CASE-02 | Phase 5: Alert Triage, Case Workflow & AI Assist | Pending |
@@ -123,4 +123,4 @@
 
 ---
 *Requirements defined: 2026-02-26*
-*Last updated: 2026-02-26 after Phase 03 Plan 01 completion*
+*Last updated: 2026-02-27 after Phase 04 Plan 01 completion*
