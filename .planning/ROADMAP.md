@@ -155,11 +155,11 @@ Plans:
   1. Developers can start a local stack with one documented command path.
   2. Frontend runtime shell is launchable for manual validation against local services.
   3. Roadmap and planning documentation are internally consistent for archive readiness.
-**Plans**: TBD
+**Plans**: 2 plans
 
 Plans:
-- [ ] 08-01: Add local stack bootstrap (compose/scripts/env template) for services and data dependencies
-- [ ] 08-02: Add frontend runtime startup + smoke path and close remaining roadmap/doc consistency issues
+- [ ] 08-01-PLAN.md - Canonical docker compose bootstrap contract with single wrapper command and deterministic seed/reset dataset flow
+- [ ] 08-02-PLAN.md - Live-service frontend smoke path plus release hygiene consistency and verification evidence gates
 
 ## Progress
 
