@@ -1,0 +1,44 @@
+{
+  "index_patterns": ["correlation-alerts-v1-*"],
+  "template": {
+    "settings": {
+      "number_of_shards": 1,
+      "number_of_replicas": 1
+    },
+    "mappings": {
+      "dynamic": "strict",
+      "properties": {
+        "alert_id": { "type": "keyword" },
+        "dedupe_key": { "type": "keyword" },
+        "tenant_id": { "type": "keyword" },
+        "rule_id": { "type": "keyword" },
+        "rule_pack_id": { "type": "keyword" },
+        "rule_version": { "type": "integer" },
+        "correlation_run_id": { "type": "keyword" },
+        "match_event_ids": { "type": "keyword" },
+        "severity": { "type": "integer" },
+        "suppression": {
+          "properties": {
+            "suppressed_count": { "type": "integer" },
+            "reopen_count": { "type": "integer" },
+            "referenced_alert_id": { "type": "keyword" },
+            "reason": { "type": "keyword" }
+          }
+        },
+        "explainability": {
+          "properties": {
+            "pattern_type": { "type": "keyword" },
+            "context_hash": { "type": "keyword" },
+            "evaluated_at": { "type": "date" }
+          }
+        },
+        "created_at": { "type": "date" }
+      }
+    }
+  },
+  "priority": 146,
+  "_meta": {
+    "description": "Correlation alerts with deterministic dedupe key, suppression counters/references, and explainability metadata."
+  }
+}
+

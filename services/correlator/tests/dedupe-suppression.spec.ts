@@ -241,5 +241,34 @@ describe("dedupe/suppression runtime", () => {
       reason: "escalated",
     });
   });
-});
 
+  it("uses create-only alert writer for idempotent replay writes", () => {
+    const writer = new InMemoryCorrelationAlertWriter();
+    const document = {
+      alertId: "alert-1",
+      dedupeKey: "rule-1|tenant-a|host-1|bucket",
+      tenantId: "tenant-a",
+      ruleId: "rule-1",
+      rulePackId: "pack-v1",
+      ruleVersion: 1,
+      correlationRunId: "run-1",
+      matchEventIds: ["evt-1", "evt-2"],
+      severity: 2,
+      suppression: {
+        suppressedCount: 0,
+        reopenCount: 0,
+        referencedAlertId: null,
+        reason: "new-window" as const,
+      },
+      explainability: {
+        patternType: "sequence",
+        contextHash: "ctx-1",
+        evaluatedAt: "2026-02-27T10:00:12.000Z",
+      },
+      createdAt: "2026-02-27T10:00:12.000Z",
+    };
+
+    expect(writer.createOnly(document)).toEqual({ created: true, duplicate: false });
+    expect(writer.createOnly(document)).toEqual({ created: false, duplicate: true });
+  });
+});
