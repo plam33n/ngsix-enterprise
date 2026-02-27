@@ -175,7 +175,7 @@ Phases execute in numeric order: 1 -> 1.1 -> 1.2 -> 2 -> 2.1 -> 3
 | 5. Alert Triage, Case Workflow & AI Assist | 6/6 | Complete    | 2026-02-27 |
 | 6. Reliability & Compliance Hardening | 3/3 | Complete    | 2026-02-27 |
 | 7. Human Validation & E2E Sign-off | 2/2 | Complete   | 2026-02-27 |
-| 8. Local Runtime Bootstrap & Release Hygiene | 2/2 | Complete   | 2026-02-27 |
+| 8. Local Runtime Bootstrap & Release Hygiene | 3/4 | In Progress|  |
 
 ---
 *Last updated: 2026-02-27 after Phase 08 Plan 02 completion*
