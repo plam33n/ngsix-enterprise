@@ -164,18 +164,20 @@ describe("tenant filter enforcement", () => {
       },
       async (request) => {
         backendCalls.push(request);
-        return { total: 2 };
+        return { total: 2, items: [{ tenant_id: "tenant-alpha", "event.id": "evt-1" }] };
       },
     );
 
-    expect(result.ok).toBe(true);
-    if (!result.ok) {
-      throw new Error(`expected successful result, got ${result.status}`);
-    }
-
-    expect(result.activeTenantId).toBe("tenant-alpha");
-    expect(result.routing.indexPattern).toBe("normalized-events-hot");
-    expect(result.routing.tiers).toEqual(["hot"]);
+    expect(result.status).toBe(200);
+    expect(result.body).toMatchObject({
+      ok: true,
+      tenant_id: "tenant-alpha",
+      schema_version: "search.v1",
+      page: {
+        from: 0,
+        size: 25,
+      },
+    });
     expect(backendCalls).toHaveLength(1);
     expect(backendCalls[0]?.tenantId).toBe("tenant-alpha");
     expect(backendCalls[0]?.indexPattern).toBe("normalized-events-hot");
@@ -195,7 +197,7 @@ describe("tenant filter enforcement", () => {
           filter: [
             {
               range: {
-                time: {
+                "@timestamp": {
                   gte: "2026-02-24T00:00:00.000Z",
                   lte: "2026-02-26T00:00:00.000Z",
                   format: "strict_date_optional_time",
@@ -206,6 +208,9 @@ describe("tenant filter enforcement", () => {
           ],
         },
       },
+      size: 25,
+      from: 0,
+      sort: [{ "@timestamp": "desc" }, { "event.id": "asc" }],
     });
   });
 
@@ -220,12 +225,15 @@ describe("tenant filter enforcement", () => {
       executeSearch,
     );
 
-    expect(result).toEqual({
-      ok: false,
-      status: 400,
-      error: {
-        code: "TenantContextRequired",
-        message: "active tenant context is required for search queries",
+    expect(result).toMatchObject({
+      status: 403,
+      body: {
+        ok: false,
+        schema_version: "search.v1",
+        error: {
+          code: "TENANT_ACCESS_DENIED",
+          message: "active tenant context is required for search queries",
+        },
       },
     });
     expect(executeSearch).not.toHaveBeenCalled();
@@ -267,7 +275,7 @@ describe("compiler behavior", () => {
             { terms: { sourceType: ["syslog", "edr"] } },
             {
               range: {
-                time: {
+                "@timestamp": {
                   gte: "2026-02-20T00:00:00.000Z",
                   lte: "2026-02-26T00:00:00.000Z",
                   format: "strict_date_optional_time",
