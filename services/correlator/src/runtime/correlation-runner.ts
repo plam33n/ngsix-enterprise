@@ -1,5 +1,9 @@
 import { createHash } from "node:crypto";
 
+import { buildAlertId, CorrelationAlertDocument, CorrelationAlertWriter } from "../output/alert-writer";
+import { buildDedupeKey, DEFAULT_DEDUPE_BUCKET_MS } from "../state/dedupe-key";
+import { DedupeStore } from "../state/dedupe-store";
+import { SuppressionStore } from "../state/suppression-store";
 import { evaluateEventTimeCorrelation, NormalizedCorrelationEvent } from "./event-time-engine";
 import { CorrelationPattern, CorrelationPatternMatch } from "./patterns";
 
@@ -43,6 +47,7 @@ export interface CorrelationRunMetadataStore {
 export interface CorrelationExecutionResult {
   metadata: CorrelationRunRecord;
   matches: CorrelationPatternMatch[];
+  alertDecisions: CorrelationAlertDecision[];
 }
 
 export interface CorrelationRunnerOptions {
@@ -51,12 +56,27 @@ export interface CorrelationRunnerOptions {
   rulePackId: string;
   events: NormalizedCorrelationEvent[];
   globalLatenessMs: number;
+  suppressionWindowMs?: number;
+  dedupeBucketMs?: number;
 }
 
 export interface CorrelationRunnerDependencies {
   ruleVersionStore: ActiveRuleVersionStore;
   metadataStore: CorrelationRunMetadataStore;
+  dedupeStore?: DedupeStore;
+  suppressionStore?: SuppressionStore;
+  alertWriter?: CorrelationAlertWriter;
   now?: () => string;
+}
+
+export interface CorrelationAlertDecision {
+  dedupeKey: string;
+  alertId: string;
+  action: "emitted" | "suppressed" | "duplicate-write";
+  reason: "new-window" | "escalated" | "within-window" | "duplicate-alert-id";
+  referencedAlertId: string | null;
+  suppressionCount: number;
+  reopenCount: number;
 }
 
 function extractCorrelationPattern(definition: Record<string, unknown>): CorrelationPattern {
@@ -92,6 +112,47 @@ function buildRunId(input: {
     )
     .digest("hex");
   return `run-${digest.slice(0, 16)}`;
+}
+
+function extractSeverity(definition: Record<string, unknown>): number {
+  const candidate = definition.severity;
+  if (typeof candidate === "number" && Number.isFinite(candidate)) {
+    return Math.max(1, Math.floor(candidate));
+  }
+  if (typeof candidate === "string") {
+    const normalized = candidate.trim().toLowerCase();
+    if (normalized === "critical") {
+      return 4;
+    }
+    if (normalized === "high") {
+      return 3;
+    }
+    if (normalized === "medium") {
+      return 2;
+    }
+    if (normalized === "low") {
+      return 1;
+    }
+  }
+  return 1;
+}
+
+function buildCriticalContextHash(
+  pattern: CorrelationPattern,
+  match: CorrelationPatternMatch,
+  definition: Record<string, unknown>,
+): string {
+  const marker = definition.criticalContext ?? definition.escalationContext ?? "";
+  const digest = createHash("sha256")
+    .update(
+      JSON.stringify({
+        patternType: pattern.type,
+        matchedEventIds: match.matchedEventIds,
+        marker,
+      }),
+    )
+    .digest("hex");
+  return digest.slice(0, 16);
 }
 
 export function createCorrelationRunner(dependencies: CorrelationRunnerDependencies) {
@@ -148,9 +209,119 @@ export function createCorrelationRunner(dependencies: CorrelationRunnerDependenc
 
       await dependencies.metadataStore.write(metadata);
 
+      const alertDecisions: CorrelationAlertDecision[] = [];
+      if (dependencies.suppressionStore && dependencies.alertWriter) {
+        const suppressionWindowMs = options.suppressionWindowMs ?? 15 * 60 * 1000;
+        const dedupeBucketMs = options.dedupeBucketMs ?? DEFAULT_DEDUPE_BUCKET_MS;
+        const severity = extractSeverity(active.definition);
+
+        for (const match of correlation.matches) {
+          const occurredAt = match.endEventTime || evaluatedAt;
+          const entityKey = options.events.find((event) => match.matchedEventIds.includes(event.eventId))?.entityKey;
+          if (!entityKey) {
+            continue;
+          }
+
+          const dedupeKey = buildDedupeKey({
+            ruleId: options.ruleId,
+            tenantId: options.tenantId,
+            entityKey,
+            eventTime: occurredAt,
+            bucketMs: dedupeBucketMs,
+          });
+          const contextHash = buildCriticalContextHash(pattern, match, active.definition);
+          const alertId = buildAlertId({
+            dedupeKey,
+            ruleId: options.ruleId,
+            ruleVersion: active.metadata.version,
+            severity,
+            contextHash,
+          });
+
+          const suppression = dependencies.suppressionStore.evaluate({
+            dedupeKey,
+            occurredAt,
+            suppressionWindowMs,
+            alertId,
+            severity,
+            criticalContextHash: contextHash,
+          });
+
+          if (suppression.action === "suppress") {
+            alertDecisions.push({
+              dedupeKey,
+              alertId,
+              action: "suppressed",
+              reason: "within-window",
+              referencedAlertId: suppression.referencedAlertId,
+              suppressionCount: suppression.state.suppressedCount,
+              reopenCount: suppression.state.reopenCount,
+            });
+            continue;
+          }
+
+          const alertDocument: CorrelationAlertDocument = {
+            alertId,
+            dedupeKey,
+            tenantId: options.tenantId,
+            ruleId: options.ruleId,
+            rulePackId: options.rulePackId,
+            ruleVersion: active.metadata.version,
+            correlationRunId: runId,
+            matchEventIds: match.matchedEventIds,
+            severity,
+            suppression: {
+              suppressedCount: suppression.state.suppressedCount,
+              reopenCount: suppression.state.reopenCount,
+              referencedAlertId: suppression.referencedAlertId,
+              reason: suppression.reason,
+            },
+            explainability: {
+              patternType: match.patternType,
+              contextHash,
+              evaluatedAt,
+            },
+            createdAt: evaluatedAt,
+          };
+
+          const writeResult = await dependencies.alertWriter.createOnly(alertDocument);
+          if (!writeResult.created) {
+            alertDecisions.push({
+              dedupeKey,
+              alertId,
+              action: "duplicate-write",
+              reason: "duplicate-alert-id",
+              referencedAlertId: suppression.referencedAlertId,
+              suppressionCount: suppression.state.suppressedCount,
+              reopenCount: suppression.state.reopenCount,
+            });
+            continue;
+          }
+
+          if (dependencies.dedupeStore) {
+            dependencies.dedupeStore.register({
+              dedupeKey,
+              alertId,
+              occurredAt: evaluatedAt,
+            });
+          }
+
+          alertDecisions.push({
+            dedupeKey,
+            alertId,
+            action: "emitted",
+            reason: suppression.reason,
+            referencedAlertId: suppression.referencedAlertId,
+            suppressionCount: suppression.state.suppressedCount,
+            reopenCount: suppression.state.reopenCount,
+          });
+        }
+      }
+
       return {
         metadata,
         matches: correlation.matches,
+        alertDecisions,
       };
     },
   };
