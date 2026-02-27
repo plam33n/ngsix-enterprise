@@ -74,9 +74,9 @@ Plans:
 
 Plans:
 - [x] 03-01-PLAN.md - Tenant-safe search compiler, canonical scope alignment, and retention-tier routing foundation
-- [ ] 03-02-PLAN.md - Investigation pivots with ordered quick actions and context-preserving history
-- [ ] 03-03-PLAN.md - Shared role-dashboard shell with persona widget registry and tenant-safe aggregation API
-- [ ] 03-04-PLAN.md - Personal saved views persistence, scoped defaults, and search-state restore UX
+- [x] 03-02-PLAN.md - Investigation pivots with ordered quick actions and context-preserving history
+- [x] 03-03-PLAN.md - Shared role-dashboard shell with persona widget registry and tenant-safe aggregation API
+- [x] 03-04-PLAN.md - Personal saved views persistence, scoped defaults, and search-state restore UX
 
 ### Phase 4: Detection & Correlation Engine
 **Goal**: Detection engineers manage correlation content and analysts receive explainable high-signal alerts.
@@ -130,10 +130,10 @@ Phases execute in numeric order: 1 -> 1.1 -> 1.2 -> 2 -> 2.1 -> 3
 |-------|----------------|--------|-----------|
 | 1. Tenant & Access Foundation | 7/7 | Complete    | 2026-02-26 |
 | 2. Ingestion & Normalization Foundation | 5/5 | Complete    | 2026-02-26 |
-| 3. Search & Investigation Experience | 1/4 | Complete    | 2026-02-27 |
+| 3. Search & Investigation Experience | 4/4 | Complete    | 2026-02-27 |
 | 4. Detection & Correlation Engine | 0/1 | Not started | - |
 | 5. Alert Triage, Case Workflow & AI Assist | 0/1 | Not started | - |
 | 6. Reliability & Compliance Hardening | 0/1 | Not started | - |
 
 ---
-*Last updated: 2026-02-26 after Phase 03 Plan 01 completion*
+*Last updated: 2026-02-27 after Phase 03 completion*
