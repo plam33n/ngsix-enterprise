@@ -197,3 +197,10 @@
 - critical_cases: 3
 - critical_passed: 3
 - overall_pass_rate: 100%
+
+## Human Verification Checkpoint (Task 3)
+
+- checkpoint_status: not_approved
+- checkpoint_timestamp: 2026-02-27T13:05:00Z
+- reviewer_feedback: "no puedo aprobar ya que el stack no se puede levantar todavía para comprobar flujo correcto."
+- impact: Mathematical pass results are retained as evidence records, but sign-off is blocked until environment bootstrap is validated in a rerun.

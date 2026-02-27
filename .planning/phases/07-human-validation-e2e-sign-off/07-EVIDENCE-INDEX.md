@@ -32,4 +32,6 @@
 
 - policy_all_critical_pass: pass
 - policy_overall_pass_rate_at_least_95: pass
-- gate_result: pass
+- human_verification_gate: not_approved
+- human_feedback: "no puedo aprobar ya que el stack no se puede levantar todavía para comprobar flujo correcto."
+- gate_result: blocked_pending_environment_bootstrap
