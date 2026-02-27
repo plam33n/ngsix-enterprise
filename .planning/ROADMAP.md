@@ -143,7 +143,7 @@ Plans:
 **Plans**: 2 plans
 
 Plans:
-- [ ] 07-01-PLAN.md - Preflight baseline reconciliation plus deterministic search/dashboard validation matrix and environment scripts
+- [x] 07-01-PLAN.md - Preflight baseline reconciliation plus deterministic search/dashboard validation matrix and environment scripts
 - [ ] 07-02-PLAN.md - Detection/alert-detail/dedupe human validation execution, evidence indexing, and sign-off decision gate
 
 ### Phase 8: Local Runtime Bootstrap & Release Hygiene
@@ -174,8 +174,8 @@ Phases execute in numeric order: 1 -> 1.1 -> 1.2 -> 2 -> 2.1 -> 3
 | 4. Detection & Correlation Engine | 4/4 | Complete    | 2026-02-27 |
 | 5. Alert Triage, Case Workflow & AI Assist | 6/6 | Complete    | 2026-02-27 |
 | 6. Reliability & Compliance Hardening | 3/3 | Complete    | 2026-02-27 |
-| 7. Human Validation & E2E Sign-off | 0/2 | Not started | - |
+| 7. Human Validation & E2E Sign-off | 1/2 | In Progress | - |
 | 8. Local Runtime Bootstrap & Release Hygiene | 0/2 | Not started | - |
 
 ---
-*Last updated: 2026-02-27 after Phase 06 Plan 02 completion*
+*Last updated: 2026-02-27 after Phase 07 Plan 01 completion*
