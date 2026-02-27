@@ -2,6 +2,12 @@ import { describe, expect, it } from "vitest";
 
 import { createCaseApiClient } from "../src/features/cases/case-api-client";
 import {
+  buildCaseAiAssistPanelViewModel,
+  createCaseAiAssistPanelState,
+  generateCaseAiAssistPanel,
+  regenerateCaseAiAssistPanel,
+} from "../src/features/cases/ai-assist-panel";
+import {
   addCaseNoteWorkflow,
   assignCaseOwnerWorkflow,
   convertAlertToCaseWorkflow,
@@ -209,6 +215,164 @@ describe("case runtime wiring client", () => {
         message: "case case-1 expected version 3, got 4",
       },
     });
+  });
+
+  it("wires generate and regenerate ai requests and hydrates version citation state from runtime payloads", async () => {
+    const paths: string[] = [];
+    let version = 1;
+    const client = createCaseApiClient({
+      aiAssistServiceBaseUrl: "/runtime/ai-assist",
+      fetchImpl: async (path) => {
+        paths.push(path);
+        const currentVersion = version;
+        version += 1;
+        return {
+          status: 200,
+          async json() {
+            return {
+              ok: true,
+              item: {
+                tenantId: "tenant-alpha",
+                caseId: "case-1",
+                regenerate: currentVersion > 1,
+                summary: {
+                  version: currentVersion,
+                  generatedAt: `2026-02-27T00:00:0${currentVersion}.000Z`,
+                  payload: {
+                    whatHappened: `Summary ${currentVersion}`,
+                    impact: "Potential compromise",
+                    confidence: "high",
+                    uncertainty: {
+                      insufficientEvidence: false,
+                      explanation: "Correlated evidence is available.",
+                    },
+                    evidenceRefs: [
+                      {
+                        refId: "event:tenant-alpha:evt-1:v2",
+                        sourceVersion: 2,
+                        deepLink: "/search?tenantId=tenant-alpha&eventIds=evt-1",
+                      },
+                      ...(currentVersion > 1
+                        ? [
+                            {
+                              refId: "artifact:tenant-alpha:artifact-9:v1",
+                              sourceVersion: 1,
+                              deepLink: "/tenants/tenant-alpha/artifacts/artifact-9",
+                            },
+                          ]
+                        : []),
+                    ],
+                  },
+                  evidenceRefs: [
+                    {
+                      refId: "event:tenant-alpha:evt-1:v2",
+                      sourceVersion: 2,
+                      deepLink: "/search?tenantId=tenant-alpha&eventIds=evt-1",
+                    },
+                    ...(currentVersion > 1
+                      ? [
+                          {
+                            refId: "artifact:tenant-alpha:artifact-9:v1",
+                            sourceVersion: 1,
+                            deepLink: "/tenants/tenant-alpha/artifacts/artifact-9",
+                          },
+                        ]
+                      : []),
+                  ],
+                  evidenceDeltaFromPrevious: {
+                    addedRefIds:
+                      currentVersion > 1 ? ["artifact:tenant-alpha:artifact-9:v1"] : [],
+                    removedRefIds: [],
+                  },
+                },
+                suggestions: {
+                  version: currentVersion,
+                  generatedAt: `2026-02-27T00:00:0${currentVersion}.000Z`,
+                  payload: {
+                    advisoryOnly: true,
+                    suggestions: [
+                      {
+                        action: "Isolate host",
+                        rationale: "Containment recommended",
+                        priority: 1,
+                        evidenceRefs: [
+                          {
+                            refId: "event:tenant-alpha:evt-1:v2",
+                            sourceVersion: 2,
+                            deepLink: "/search?tenantId=tenant-alpha&eventIds=evt-1",
+                          },
+                        ],
+                      },
+                    ],
+                  },
+                  evidenceRefs: [
+                    {
+                      refId: "event:tenant-alpha:evt-1:v2",
+                      sourceVersion: 2,
+                      deepLink: "/search?tenantId=tenant-alpha&eventIds=evt-1",
+                    },
+                  ],
+                  evidenceDeltaFromPrevious: {
+                    addedRefIds:
+                      currentVersion > 1 ? ["artifact:tenant-alpha:artifact-9:v1"] : [],
+                    removedRefIds: [],
+                  },
+                },
+              },
+            };
+          },
+        };
+      },
+    });
+
+    const initial = createCaseAiAssistPanelState({
+      tenantId: "tenant-alpha",
+      caseId: "case-1",
+      regenerate: false,
+      summary: {
+        version: 0,
+        generatedAt: "2026-02-27T00:00:00.000Z",
+        payload: {
+          whatHappened: "Seed summary",
+          impact: "Pending",
+          confidence: "low",
+          uncertainty: {
+            insufficientEvidence: true,
+            explanation: "Seed",
+          },
+          evidenceRefs: [],
+        },
+        evidenceRefs: [],
+        evidenceDeltaFromPrevious: {
+          addedRefIds: [],
+          removedRefIds: [],
+        },
+      },
+      suggestions: {
+        version: 0,
+        generatedAt: "2026-02-27T00:00:00.000Z",
+        payload: {
+          advisoryOnly: true,
+          suggestions: [],
+        },
+        evidenceRefs: [],
+        evidenceDeltaFromPrevious: {
+          addedRefIds: [],
+          removedRefIds: [],
+        },
+      },
+    });
+
+    const generated = await generateCaseAiAssistPanel(initial, "analyst-1", client);
+    const regenerated = await regenerateCaseAiAssistPanel(generated, "analyst-1", client);
+    const view = buildCaseAiAssistPanelViewModel(regenerated);
+
+    expect(paths).toEqual([
+      "/runtime/ai-assist/cases/case-1/ai-assist",
+      "/runtime/ai-assist/cases/case-1/ai-assist",
+    ]);
+    expect(view.selectedVersion).toBe(2);
+    expect(view.citationDiff.addedRefIds).toEqual(["artifact:tenant-alpha:artifact-9:v1"]);
   });
 
   it("wires convert assign note status escalate workflow actions through runtime command posts", async () => {

@@ -1,10 +1,14 @@
 import { describe, expect, it } from "vitest";
 
+import { CaseApiClient } from "../src/features/cases/case-api-client";
 import {
+  CaseAiAssistPanelError,
   applyCaseAiAssistResponse,
   buildCaseAiAssistGenerateRequest,
   buildCaseAiAssistPanelViewModel,
   createCaseAiAssistPanelState,
+  generateCaseAiAssistPanel,
+  regenerateCaseAiAssistPanel,
   selectCaseAiAssistVersion,
 } from "../src/features/cases/ai-assist-panel";
 
@@ -100,6 +104,80 @@ function buildPayload(version: number, addedRefIds: string[], regenerate: boolea
   };
 }
 
+function createAiAssistApiStub() {
+  let version = 1;
+  let includeArtifact = false;
+
+  const api: CaseApiClient = {
+    async generateCaseAiAssist(input) {
+      const nextVersion = version;
+      version += 1;
+      const payload = buildPayload(
+        nextVersion,
+        includeArtifact ? ["artifact:tenant-alpha:artifact-9:v1"] : ["event:tenant-alpha:evt-1:v2"],
+        input.regenerate,
+      );
+      includeArtifact = true;
+      return {
+        ok: true,
+        item: payload,
+      };
+    },
+    async convertAlertToCase() {
+      return {
+        ok: false,
+        status: 501,
+        error: {
+          code: "Unsupported",
+          message: "not used in ai panel suite",
+        },
+      };
+    },
+    async assignCase() {
+      return {
+        ok: false,
+        status: 501,
+        error: {
+          code: "Unsupported",
+          message: "not used in ai panel suite",
+        },
+      };
+    },
+    async addCaseNote() {
+      return {
+        ok: false,
+        status: 501,
+        error: {
+          code: "Unsupported",
+          message: "not used in ai panel suite",
+        },
+      };
+    },
+    async transitionCaseStatus() {
+      return {
+        ok: false,
+        status: 501,
+        error: {
+          code: "Unsupported",
+          message: "not used in ai panel suite",
+        },
+      };
+    },
+    async escalateCase() {
+      return {
+        ok: false,
+        status: 501,
+        error: {
+          code: "Unsupported",
+          message: "not used in ai panel suite",
+        },
+      };
+    },
+  };
+
+  return api;
+}
+
 describe("case ai assist panel", () => {
   it("renders bounded summary sections and suggestion cards with evidence links", () => {
     const state = createCaseAiAssistPanelState(buildPayload(1, ["event:tenant-alpha:evt-1:v2"], false));
@@ -122,12 +200,12 @@ describe("case ai assist panel", () => {
     expect(view.advisoryOnly).toBe(true);
   });
 
-  it("supports regenerate and version selector with citation diff metadata", () => {
+  it("supports regenerate and version selector with citation diff metadata", async () => {
     const initial = createCaseAiAssistPanelState(buildPayload(1, ["event:tenant-alpha:evt-1:v2"], false));
-    const afterRegenerate = applyCaseAiAssistResponse(
-      initial,
-      buildPayload(2, ["artifact:tenant-alpha:artifact-9:v1"], true),
-    );
+    const api = createAiAssistApiStub();
+
+    const generated = await generateCaseAiAssistPanel(initial, "analyst-2", api);
+    const afterRegenerate = await regenerateCaseAiAssistPanel(generated, "analyst-2", api);
     const latest = buildCaseAiAssistPanelViewModel(afterRegenerate);
 
     expect(latest.selectedVersion).toBe(2);
@@ -155,5 +233,62 @@ describe("case ai assist panel", () => {
       actorUserId: "analyst-2",
       regenerate: true,
     });
+  });
+
+  it("surfaces deterministic error envelopes for generate/regenerate request failures", async () => {
+    const state = createCaseAiAssistPanelState(buildPayload(1, ["event:tenant-alpha:evt-1:v2"], false));
+    const api: CaseApiClient = {
+      async generateCaseAiAssist() {
+        return {
+          ok: false,
+          status: 403,
+          error: {
+            code: "CaseAiAssistTenantMismatch",
+            message: "case evidence snapshot is outside requested tenant/case scope",
+          },
+        };
+      },
+      async convertAlertToCase() {
+        return {
+          ok: false,
+          status: 501,
+          error: { code: "Unsupported", message: "unused" },
+        };
+      },
+      async assignCase() {
+        return {
+          ok: false,
+          status: 501,
+          error: { code: "Unsupported", message: "unused" },
+        };
+      },
+      async addCaseNote() {
+        return {
+          ok: false,
+          status: 501,
+          error: { code: "Unsupported", message: "unused" },
+        };
+      },
+      async transitionCaseStatus() {
+        return {
+          ok: false,
+          status: 501,
+          error: { code: "Unsupported", message: "unused" },
+        };
+      },
+      async escalateCase() {
+        return {
+          ok: false,
+          status: 501,
+          error: { code: "Unsupported", message: "unused" },
+        };
+      },
+    };
+
+    await expect(generateCaseAiAssistPanel(state, "analyst-2", api)).rejects.toThrowError(
+      expect.objectContaining<CaseAiAssistPanelError>({
+        code: "CASE_AI_ASSIST_REQUEST_FAILED",
+      }),
+    );
   });
 });

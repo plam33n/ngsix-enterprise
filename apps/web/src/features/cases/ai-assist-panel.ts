@@ -1,3 +1,9 @@
+import {
+  CaseApiClient,
+  CaseApiErrorEnvelope,
+  createCaseApiClient,
+} from "./case-api-client";
+
 export interface AiAssistCitationView {
   refId: string;
   sourceVersion: number;
@@ -89,6 +95,20 @@ export interface CaseAiAssistGenerateRequest {
   caseId: string;
   actorUserId: string;
   regenerate: boolean;
+}
+
+export class CaseAiAssistPanelError extends Error {
+  constructor(readonly code: "CASE_AI_ASSIST_REQUEST_FAILED", message: string) {
+    super(message);
+    this.name = "CaseAiAssistPanelError";
+  }
+}
+
+function mapPanelError(error: CaseApiErrorEnvelope): CaseAiAssistPanelError {
+  return new CaseAiAssistPanelError(
+    "CASE_AI_ASSIST_REQUEST_FAILED",
+    `${error.error.code}: ${error.error.message}`,
+  );
 }
 
 function cloneCitations(citations: AiAssistCitationView[]): AiAssistCitationView[] {
@@ -253,4 +273,30 @@ export function buildCaseAiAssistGenerateRequest(
     actorUserId,
     regenerate,
   };
+}
+
+export async function generateCaseAiAssistPanel(
+  state: CaseAiAssistPanelState,
+  actorUserId: string,
+  apiClient: CaseApiClient = createCaseApiClient(),
+): Promise<CaseAiAssistPanelState> {
+  const request = buildCaseAiAssistGenerateRequest(state, actorUserId, false);
+  const response = await apiClient.generateCaseAiAssist(request);
+  if (!response.ok) {
+    throw mapPanelError(response);
+  }
+  return applyCaseAiAssistResponse(state, response.item);
+}
+
+export async function regenerateCaseAiAssistPanel(
+  state: CaseAiAssistPanelState,
+  actorUserId: string,
+  apiClient: CaseApiClient = createCaseApiClient(),
+): Promise<CaseAiAssistPanelState> {
+  const request = buildCaseAiAssistGenerateRequest(state, actorUserId, true);
+  const response = await apiClient.generateCaseAiAssist(request);
+  if (!response.ok) {
+    throw mapPanelError(response);
+  }
+  return applyCaseAiAssistResponse(state, response.item);
 }

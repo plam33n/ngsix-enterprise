@@ -1,7 +1,7 @@
-import { CaseRecord } from "../../../../../services/case-service/src/store/case-store";
-import { CaseTimelineEvent } from "../../../../../services/case-service/src/store/case-timeline-store";
-import { CaseAiAssistResponsePayload } from "./ai-assist-panel";
-import { CaseEscalationInput, CaseWorkflowStatus } from "./case-workflow";
+import type { CaseRecord } from "../../../../../services/case-service/src/store/case-store";
+import type { CaseTimelineEvent } from "../../../../../services/case-service/src/store/case-timeline-store";
+import type { CaseAiAssistResponsePayload } from "./ai-assist-panel";
+import type { CaseEscalationInput, CaseWorkflowStatus } from "./case-workflow";
 
 export interface CaseApiErrorEnvelope {
   ok: false;
