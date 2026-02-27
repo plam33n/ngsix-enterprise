@@ -126,7 +126,7 @@ Plans:
 
 Plans:
 - [x] 06-01-PLAN.md - OPS-01 fixed-window ingestion completeness/loss SLI rollups and operator route contracts
-- [ ] 06-02-PLAN.md - OPS-02 latency SLO evaluator, deterministic alert-state transitions, and target-load gate artifacts
+- [x] 06-02-PLAN.md - OPS-02 latency SLO evaluator, deterministic alert-state transitions, and target-load gate artifacts
 - [ ] 06-03-PLAN.md - OPS-03 signed ISO evidence package exports with hash-chain custody and retention policy artifacts
 
 ## Progress
@@ -141,7 +141,7 @@ Phases execute in numeric order: 1 -> 1.1 -> 1.2 -> 2 -> 2.1 -> 3
 | 3. Search & Investigation Experience | 4/4 | Complete    | 2026-02-27 |
 | 4. Detection & Correlation Engine | 4/4 | Complete    | 2026-02-27 |
 | 5. Alert Triage, Case Workflow & AI Assist | 6/6 | Complete    | 2026-02-27 |
-| 6. Reliability & Compliance Hardening | 1/3 | In Progress |  |
+| 6. Reliability & Compliance Hardening | 2/3 | In Progress |  |
 
 ---
-*Last updated: 2026-02-27 after Phase 06 Plan 01 completion*
+*Last updated: 2026-02-27 after Phase 06 Plan 02 completion*
