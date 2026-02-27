@@ -18,7 +18,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 4: Detection & Correlation Engine** - Enable event-time correlation, dedupe/suppression, and explainable alerts. (completed 2026-02-27)
 - [x] **Phase 5: Alert Triage, Case Workflow & AI Assist** - Operationalize alert queue, case lifecycle, and grounded AI guidance. (completed 2026-02-27)
 - [x] **Phase 6: Reliability & Compliance Hardening** - Validate SLOs, loss visibility, and ISO 27001-aligned evidence posture. (completed 2026-02-27)
-- [ ] **Phase 7: Human Validation & E2E Sign-off** - Close human-needed UX/runtime validations for search and detection analyst flows. (in progress; final human sign-off pending)
+- [x] **Phase 7: Human Validation & E2E Sign-off** - Close human-needed UX/runtime validations for search and detection analyst flows. (completed 2026-02-27)
 - [x] **Phase 8: Local Runtime Bootstrap & Release Hygiene** - Add runnable local stack bootstrap and finalize roadmap/doc consistency for milestone closure. (completed 2026-02-27 after gap closure 08-05/08-06)
 
 ## Phase Details
@@ -146,7 +146,7 @@ Plans:
 - [x] 07-01-PLAN.md - Preflight baseline reconciliation plus deterministic search/dashboard validation matrix and environment scripts
 - [x] 07-02-PLAN.md - Detection/alert-detail/dedupe human validation execution, evidence indexing, and sign-off decision gate
 - [x] 07-03-PLAN.md - SRCH execution evidence closure and unified SRCH+DET artifact integrity restoration
-- [ ] 07-04-PLAN.md - Final phase sign-off rerun and closure confirmation
+- [x] 07-04-PLAN.md - Final phase sign-off rerun and closure confirmation
 
 ### Phase 8: Local Runtime Bootstrap & Release Hygiene
 **Goal**: Provide a runnable local stack and final documentation hygiene for real end-to-end milestone checks.
@@ -180,7 +180,7 @@ Phases execute in numeric order: 1 -> 1.1 -> 1.2 -> 2 -> 2.1 -> 3
 | 4. Detection & Correlation Engine | 4/4 | Complete    | 2026-02-27 |
 | 5. Alert Triage, Case Workflow & AI Assist | 6/6 | Complete    | 2026-02-27 |
 | 6. Reliability & Compliance Hardening | 3/3 | Complete    | 2026-02-27 |
-| 7. Human Validation & E2E Sign-off | 3/4 | In Progress | - |
+| 7. Human Validation & E2E Sign-off | 4/4 | Complete    | 2026-02-27 |
 | 8. Local Runtime Bootstrap & Release Hygiene | 6/6 | Complete    | 2026-02-27 |
 
 ---

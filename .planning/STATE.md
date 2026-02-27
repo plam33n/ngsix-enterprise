@@ -26,7 +26,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-02-26)
 
 **Core value:** Ingest and normalize high-volume raw security events reliably so analysts can search everything and operate effective rules/alerts on top.
-**Current focus:** Phase 7: Human Validation & E2E Sign-off
+**Current focus:** Phase 8: Local Runtime Bootstrap & Release Hygiene
 
 ## Current Position
 
