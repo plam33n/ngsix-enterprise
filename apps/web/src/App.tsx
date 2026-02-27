@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, Navigate, Route, Routes, useParams } from "react-router-dom";
+import { ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { Link, NavLink, Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
 import { DEFAULT_SEARCH_COLUMNS } from "./components/search/search-table-model";
 import {
   DashboardApiPayload,
@@ -921,23 +921,88 @@ function CasePage() {
           </ul>
         </>
       )}
-      <section className="toolbar nav-links">
-        <Link to="/dashboard">Dashboard</Link>
-        <Link to="/search">Back to search</Link>
-      </section>
+    </div>
+  );
+}
+
+function routeLabel(pathname: string): string {
+  if (pathname.startsWith("/dashboard")) {
+    return "Dashboard";
+  }
+  if (pathname.startsWith("/search")) {
+    return "Search";
+  }
+  if (pathname.startsWith("/alerts/")) {
+    return "Alert details";
+  }
+  if (pathname.startsWith("/cases/")) {
+    return "Case details";
+  }
+  return "Overview";
+}
+
+function AppShell(props: { children: ReactNode }) {
+  const location = useLocation();
+  const activeLabel = routeLabel(location.pathname);
+
+  return (
+    <div className="elastic-shell">
+      <header className="elastic-topbar">
+        <div className="elastic-brand">Elastic SIEM</div>
+        <input className="elastic-global-search" placeholder="Search Elastic" />
+        <div className="elastic-top-actions">
+          <button className="secondary">Help</button>
+          <button className="secondary">Profile</button>
+        </div>
+      </header>
+      <div className="elastic-subbar">
+        <div className="elastic-breadcrumbs">Security / {activeLabel}</div>
+        <div className="elastic-sub-actions">
+          <button className="secondary">Last 24 hours</button>
+          <button className="secondary">Refresh</button>
+        </div>
+      </div>
+      <div className="elastic-body">
+        <aside className="elastic-sidebar">
+          <div className="elastic-side-title">Security</div>
+          <nav className="elastic-side-nav">
+            <NavLink to="/dashboard" className={({ isActive }) => (isActive ? "side-link active" : "side-link")}>
+              Dashboard
+            </NavLink>
+            <NavLink to="/search" className={({ isActive }) => (isActive ? "side-link active" : "side-link")}>
+              Discover
+            </NavLink>
+            <NavLink
+              to="/alerts/alert-phase8-seed-001"
+              className={({ isActive }) => (isActive ? "side-link active" : "side-link")}
+            >
+              Alerts
+            </NavLink>
+            <NavLink
+              to="/cases/case-phase8-seed-001"
+              className={({ isActive }) => (isActive ? "side-link active" : "side-link")}
+            >
+              Cases
+            </NavLink>
+          </nav>
+        </aside>
+        <main className="elastic-main">{props.children}</main>
+      </div>
     </div>
   );
 }
 
 export function App() {
   return (
-    <Routes>
-      <Route path="/" element={<Navigate to="/dashboard" replace />} />
-      <Route path="/dashboard" element={<DashboardPage />} />
-      <Route path="/search" element={<SearchPage />} />
-      <Route path="/alerts/:alertId" element={<AlertPage />} />
-      <Route path="/cases/:caseId" element={<CasePage />} />
-      <Route path="*" element={<Navigate to="/dashboard" replace />} />
-    </Routes>
+    <AppShell>
+      <Routes>
+        <Route path="/" element={<Navigate to="/dashboard" replace />} />
+        <Route path="/dashboard" element={<DashboardPage />} />
+        <Route path="/search" element={<SearchPage />} />
+        <Route path="/alerts/:alertId" element={<AlertPage />} />
+        <Route path="/cases/:caseId" element={<CasePage />} />
+        <Route path="*" element={<Navigate to="/dashboard" replace />} />
+      </Routes>
+    </AppShell>
   );
 }
