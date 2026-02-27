@@ -2,19 +2,19 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-current_phase: 5
-current_phase_name: Alert Triage, Case Workflow & AI Assist
-current_plan: Not started
-status: completed
-stopped_at: Phase 6 context gathered
-last_updated: "2026-02-27T10:21:55.560Z"
+current_phase: 6
+current_phase_name: Reliability & Compliance Hardening
+current_plan: "02"
+status: in_progress
+stopped_at: Completed 06-reliability-compliance-hardening-01-PLAN.md
+last_updated: "2026-02-27T10:47:12.067Z"
 last_activity: 2026-02-27
 progress:
   total_phases: 6
   completed_phases: 5
-  total_plans: 26
-  completed_plans: 26
-  percent: 100
+  total_plans: 29
+  completed_plans: 27
+  percent: 93
 ---
 
 
@@ -26,19 +26,19 @@ progress:
 See: .planning/PROJECT.md (updated 2026-02-26)
 
 **Core value:** Ingest and normalize high-volume raw security events reliably so analysts can search everything and operate effective rules/alerts on top.
-**Current focus:** Phase 5: Alert Triage, Case Workflow & AI Assist
+**Current focus:** Phase 6: Reliability & Compliance Hardening
 
 ## Current Position
 
-**Current Phase:** 5
-**Current Phase Name:** Alert Triage, Case Workflow & AI Assist
+**Current Phase:** 6
+**Current Phase Name:** Reliability & Compliance Hardening
 **Total Phases:** 6
-**Current Plan:** Not started
-**Total Plans in Phase:** 4
-**Status:** Milestone complete
+**Current Plan:** 02
+**Total Plans in Phase:** 3
+**Status:** In progress
 **Last Activity:** 2026-02-27
-**Last Activity Description:** Phase 5 complete
-**Progress:** [██████████] 100%
+**Last Activity Description:** Phase 06 Plan 01 complete
+**Progress:** [█████████░] 93%
 
 ## Performance Metrics
 
@@ -83,6 +83,7 @@ See: .planning/PROJECT.md (updated 2026-02-26)
 | Phase 05-alert-triage-case-workflow-ai-assist P03 | 4 min | 3 tasks | 6 files |
 | Phase 05-alert-triage-case-workflow-ai-assist P04 | 4 min | 3 tasks | 8 files |
 | Phase 05-alert-triage-case-workflow-ai-assist P06 | 6 min | 3 tasks | 6 files |
+| Phase 06-reliability-compliance-hardening P01 | 8 min | 3 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -164,6 +165,8 @@ Recent decisions affecting current work:
 - [Phase 05-alert-triage-case-workflow-ai-assist]: Service runtimes expose explicit request-path dispatch and delegate business logic to existing route handlers only.
 - [Phase 05-alert-triage-case-workflow-ai-assist]: Case workflow actions now depend on backend command responses for case head/timeline updates, preserving deterministic UI error mappings.
 - [Phase 05-alert-triage-case-workflow-ai-assist]: AI panel generate/regenerate actions execute through a shared client and hydrate version/citation state from runtime envelopes while remaining advisory-only.
+- [Phase 06-reliability-compliance-hardening]: Loss SLO threshold fixed at 0.1% on 5m windows with warning at 70% budget consumption and critical at 100%.
+- [Phase 06-reliability-compliance-hardening]: Zero-denominator windows return insufficient_data with null lossPct instead of implicit healthy pass states.
 
 ### Pending Todos
 
@@ -175,7 +178,7 @@ None yet.
 
 ## Session Continuity
 
-**Last session:** 2026-02-27T10:21:55.555Z
-**Last Date:** 2026-02-27T10:21:55.555Z
-**Stopped At:** Phase 6 context gathered
-**Resume File:** .planning/phases/06-reliability-compliance-hardening/06-CONTEXT.md
+**Last session:** 2026-02-27T10:47:12.059Z
+**Last Date:** 2026-02-27T10:47:12.059Z
+**Stopped At:** Completed 06-reliability-compliance-hardening-01-PLAN.md
+**Resume File:** None

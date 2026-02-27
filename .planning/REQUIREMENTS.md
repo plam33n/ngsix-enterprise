@@ -51,7 +51,7 @@
 
 ### Reliability & Compliance
 
-- [ ] **OPS-01**: Operator can monitor ingestion completeness and pipeline loss by tenant/source.
+- [x] **OPS-01**: Operator can monitor ingestion completeness and pipeline loss by tenant/source.
 - [ ] **OPS-02**: Operator can monitor alerting/correlation latency SLOs at target load.
 - [ ] **OPS-03**: Platform can retain and export audit-relevant records aligned to ISO 27001 controls.
 
@@ -112,7 +112,7 @@
 | AI-01 | Phase 5: Alert Triage, Case Workflow & AI Assist | Complete |
 | AI-02 | Phase 5: Alert Triage, Case Workflow & AI Assist | Complete |
 | AI-03 | Phase 5: Alert Triage, Case Workflow & AI Assist | Complete |
-| OPS-01 | Phase 6: Reliability & Compliance Hardening | Pending |
+| OPS-01 | Phase 6: Reliability & Compliance Hardening | Complete |
 | OPS-02 | Phase 6: Reliability & Compliance Hardening | Pending |
 | OPS-03 | Phase 6: Reliability & Compliance Hardening | Pending |
 
@@ -123,4 +123,4 @@
 
 ---
 *Requirements defined: 2026-02-26*
-*Last updated: 2026-02-27 after Phase 04 Plan 02 completion*
+*Last updated: 2026-02-27 after Phase 06 Plan 01 completion*
