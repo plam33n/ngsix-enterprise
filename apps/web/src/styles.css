@@ -221,6 +221,18 @@ tbody tr:hover {
   background: #111c31;
 }
 
+.simple-page pre {
+  overflow: auto;
+  background: #0b1425;
+  border: 1px solid #2c3d5d;
+  border-radius: 8px;
+  padding: 8px;
+}
+
+.page-error {
+  color: #ffbcbc;
+}
+
 .nav-links {
   justify-content: flex-start;
 }

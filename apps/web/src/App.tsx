@@ -791,11 +791,71 @@ function DashboardPage() {
 
 function AlertPage() {
   const params = useParams<{ alertId: string }>();
+  const [payload, setPayload] = useState<{
+    item: Record<string, unknown>;
+    evidence: Array<Record<string, unknown>>;
+  } | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    setPayload(null);
+    setError(null);
+
+    void (async () => {
+      try {
+        const response = await fetch(`/api/alerts/${params.alertId ?? ""}`);
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+        const body = (await response.json()) as {
+          ok: boolean;
+          item?: Record<string, unknown>;
+          evidence?: Array<Record<string, unknown>>;
+        };
+        if (!body.ok || !body.item) {
+          throw new Error("invalid alert payload");
+        }
+        if (!cancelled) {
+          setPayload({
+            item: body.item,
+            evidence: Array.isArray(body.evidence) ? body.evidence : [],
+          });
+        }
+      } catch (fetchError) {
+        if (!cancelled) {
+          setError(fetchError instanceof Error ? fetchError.message : "request failed");
+        }
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [params.alertId]);
+
   return (
     <div className="simple-page" data-siem-surface="alert">
       <h2>Alert Detail</h2>
       <p>Alert ID: {params.alertId}</p>
-      <p>This route is wired for runtime deep-link checks.</p>
+      {error && <p className="page-error">Failed to load alert: {error}</p>}
+      {!error && !payload && <p>Loading alert...</p>}
+      {payload && (
+        <>
+          <pre>{JSON.stringify(payload.item, null, 2)}</pre>
+          <h3>Evidence Events</h3>
+          <ul>
+            {payload.evidence.map((event, index) => (
+              <li
+                key={`${String(readPath(event, "event.id") ?? readPath(event, "id") ?? "event")}-${index}`}
+              >
+                {String(readPath(event, "event.id") ?? readPath(event, "id") ?? "event")} ·{" "}
+                {String(readPath(event, "summary") ?? "-")}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
       <section className="toolbar nav-links">
         <Link to="/dashboard">Dashboard</Link>
         <Link to="/search">Back to search</Link>
@@ -806,11 +866,61 @@ function AlertPage() {
 
 function CasePage() {
   const params = useParams<{ caseId: string }>();
+  const [payload, setPayload] = useState<Record<string, unknown> | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    setPayload(null);
+    setError(null);
+
+    void (async () => {
+      try {
+        const response = await fetch(`/api/cases/${params.caseId ?? ""}`);
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+        const body = (await response.json()) as { ok: boolean; item?: Record<string, unknown> };
+        if (!body.ok || !body.item) {
+          throw new Error("invalid case payload");
+        }
+        if (!cancelled) {
+          setPayload(body.item);
+        }
+      } catch (fetchError) {
+        if (!cancelled) {
+          setError(fetchError instanceof Error ? fetchError.message : "request failed");
+        }
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [params.caseId]);
+
+  const timeline = Array.isArray(payload?.timeline) ? payload.timeline : [];
+
   return (
     <div className="simple-page" data-siem-surface="case">
       <h2>Case Panel</h2>
       <p>Case ID: {params.caseId}</p>
-      <p>This route is wired for runtime deep-link checks.</p>
+      {error && <p className="page-error">Failed to load case: {error}</p>}
+      {!error && !payload && <p>Loading case...</p>}
+      {payload && (
+        <>
+          <pre>{JSON.stringify(payload, null, 2)}</pre>
+          <h3>Timeline</h3>
+          <ul>
+            {timeline.map((entry, index) => (
+              <li key={`${index}-${String(readPath(entry as Record<string, unknown>, "ts") ?? "")}`}>
+                {String(readPath(entry as Record<string, unknown>, "ts") ?? "-")} ·{" "}
+                {String(readPath(entry as Record<string, unknown>, "text") ?? "-")}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
       <section className="toolbar nav-links">
         <Link to="/dashboard">Dashboard</Link>
         <Link to="/search">Back to search</Link>
