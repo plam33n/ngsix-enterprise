@@ -140,7 +140,7 @@ Plans:
   1. Search/investigation UX flows are manually validated with recorded pass/fail evidence.
   2. Detection alert-detail UX and prod-like idempotency checks are executed with explicit outcomes.
   3. Any residual validation failures are converted into structured gap closure plans.
-**Plans**: 2 plans
+**Plans**: 4 plans
 
 Plans:
 - [x] 07-01-PLAN.md - Preflight baseline reconciliation plus deterministic search/dashboard validation matrix and environment scripts
@@ -160,6 +160,8 @@ Plans:
 Plans:
 - [x] 08-01-PLAN.md - Canonical docker compose bootstrap contract with single wrapper command and deterministic seed/reset dataset flow
 - [x] 08-02-PLAN.md - Live-service frontend smoke path plus release hygiene consistency and verification evidence gates
+- [x] 08-03-PLAN.md - Runtime bootstrap recovery via runtime-valid Kafka/Zookeeper and healthy compose checks
+- [x] 08-04-PLAN.md - Live frontend smoke rerun and verification ledger closure
 
 ## Progress
 
@@ -175,7 +177,7 @@ Phases execute in numeric order: 1 -> 1.1 -> 1.2 -> 2 -> 2.1 -> 3
 | 5. Alert Triage, Case Workflow & AI Assist | 6/6 | Complete    | 2026-02-27 |
 | 6. Reliability & Compliance Hardening | 3/3 | Complete    | 2026-02-27 |
 | 7. Human Validation & E2E Sign-off | 2/2 | Complete   | 2026-02-27 |
-| 8. Local Runtime Bootstrap & Release Hygiene | 3/4 | In Progress|  |
+| 8. Local Runtime Bootstrap & Release Hygiene | 4/4 | Complete | 2026-02-27 |
 
 ---
-*Last updated: 2026-02-27 after Phase 08 Plan 02 completion*
+*Last updated: 2026-02-27 after Phase 08 Plan 04 completion*
