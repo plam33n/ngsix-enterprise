@@ -5,16 +5,16 @@ milestone_name: milestone
 current_phase: 4
 current_phase_name: Detection & Correlation Engine
 current_plan: 4
-status: executing
-stopped_at: Completed 04-detection-correlation-engine-03-PLAN.md
-last_updated: "2026-02-27T01:08:29.363Z"
+status: verifying
+stopped_at: Completed 04-detection-correlation-engine-04-PLAN.md
+last_updated: "2026-02-27T01:14:59.437Z"
 last_activity: 2026-02-27
 progress:
   total_phases: 6
-  completed_phases: 3
+  completed_phases: 4
   total_plans: 20
-  completed_plans: 19
-  percent: 95
+  completed_plans: 20
+  percent: 100
 ---
 
 
@@ -35,10 +35,10 @@ See: .planning/PROJECT.md (updated 2026-02-26)
 **Total Phases:** 6
 **Current Plan:** 4
 **Total Plans in Phase:** 4
-**Status:** In progress
+**Status:** Phase complete — ready for verification
 **Last Activity:** 2026-02-27
 **Last Activity Description:** Completed Phase 04 Plan 03 deterministic dedupe/suppression and idempotent alert writes
-**Progress:** [██████████] 95%
+**Progress:** [██████████] 100%
 
 ## Performance Metrics
 
@@ -77,6 +77,7 @@ See: .planning/PROJECT.md (updated 2026-02-26)
 | Phase 04-detection-correlation-engine P01 | 4 min | 3 tasks | 7 files |
 | Phase 04-detection-correlation-engine P02 | 5 min | 3 tasks | 7 files |
 | Phase 04-detection-correlation-engine P03 | 5 min | 3 tasks | 7 files |
+| Phase 04-detection-correlation-engine P04 | 3 min | 3 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -140,6 +141,8 @@ Recent decisions affecting current work:
 - [Phase 04-detection-correlation-engine]: Correlation run IDs derive from deterministic execution inputs, and run metadata always records watermark and late-event counters.
 - [Phase 04-detection-correlation-engine]: Alert persistence uses create-only semantics keyed by deterministic alert identity so retries/replays do not duplicate records. — Ensures DET-03 idempotency guarantees under retry and replay conditions.
 - [Phase 04-detection-correlation-engine]: Suppression reopen eligibility is deterministic: emit in-window only when severity increases or critical-context hash changes. — Keeps suppression behavior auditable and prevents non-deterministic reopen noise.
+- [Phase 04-detection-correlation-engine]: Alert detail contracts normalize rule_pack_id into analyst-facing metadata.rule_pack while preserving rule_version, correlation_run_id, and evaluated_at.
+- [Phase 04-detection-correlation-engine]: Evidence deep links are generated per evidence event with tenantId, eventIds, and optional bounded time-range parameters for tenant-safe search pivots.
 
 ### Pending Todos
 
@@ -151,7 +154,7 @@ None yet.
 
 ## Session Continuity
 
-**Last session:** 2026-02-27T01:07:38.978Z
-**Last Date:** 2026-02-27T01:07:38.978Z
-**Stopped At:** Completed 04-detection-correlation-engine-03-PLAN.md
+**Last session:** 2026-02-27T01:14:59.435Z
+**Last Date:** 2026-02-27T01:14:59.435Z
+**Stopped At:** Completed 04-detection-correlation-engine-04-PLAN.md
 **Resume File:** None

@@ -15,7 +15,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 1: Tenant & Access Foundation** - Establish tenant model, RBAC, isolation enforcement, and audit baseline.
 - [x] **Phase 2: Ingestion & Normalization Foundation** - Build replayable ingest spine and canonical event mapping.
 - [x] **Phase 3: Search & Investigation Experience** - Deliver tenant-safe search, pivots, and personalized investigation UX. (completed 2026-02-27)
-- [ ] **Phase 4: Detection & Correlation Engine** - Enable event-time correlation, dedupe/suppression, and explainable alerts.
+- [x] **Phase 4: Detection & Correlation Engine** - Enable event-time correlation, dedupe/suppression, and explainable alerts. (completed 2026-02-27)
 - [ ] **Phase 5: Alert Triage, Case Workflow & AI Assist** - Operationalize alert queue, case lifecycle, and grounded AI guidance.
 - [ ] **Phase 6: Reliability & Compliance Hardening** - Validate SLOs, loss visibility, and ISO 27001-aligned evidence posture.
 
@@ -94,7 +94,7 @@ Plans:
 - [x] 04-01-PLAN.md - Rule lifecycle and versioned rule-pack control plane with activation gates
 - [x] 04-02-PLAN.md - Event-time correlator runtime with global watermark and late-event handling
 - [x] 04-03-PLAN.md - Deterministic dedupe/suppression state and idempotent alert writes
-- [ ] 04-04-PLAN.md - Explainable alert detail contracts, evidence deep links, and analyst UI rendering
+- [x] 04-04-PLAN.md - Explainable alert detail contracts, evidence deep links, and analyst UI rendering
 
 ### Phase 5: Alert Triage, Case Workflow & AI Assist
 **Goal**: Analysts triage alerts end-to-end through case workflows with bounded AI acceleration.
@@ -134,9 +134,9 @@ Phases execute in numeric order: 1 -> 1.1 -> 1.2 -> 2 -> 2.1 -> 3
 | 1. Tenant & Access Foundation | 7/7 | Complete    | 2026-02-26 |
 | 2. Ingestion & Normalization Foundation | 5/5 | Complete    | 2026-02-26 |
 | 3. Search & Investigation Experience | 4/4 | Complete    | 2026-02-27 |
-| 4. Detection & Correlation Engine | 3/4 | In Progress | - |
+| 4. Detection & Correlation Engine | 4/4 | Complete    | 2026-02-27 |
 | 5. Alert Triage, Case Workflow & AI Assist | 0/1 | Not started | - |
 | 6. Reliability & Compliance Hardening | 0/1 | Not started | - |
 
 ---
-*Last updated: 2026-02-27 after Phase 04 Plan 03 completion*
+*Last updated: 2026-02-27 after Phase 04 Plan 04 completion*
