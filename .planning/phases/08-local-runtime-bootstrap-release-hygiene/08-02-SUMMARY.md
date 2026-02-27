@@ -55,7 +55,7 @@ completed: 2026-02-27
 Each task was committed atomically:
 
 1. **Task 1: Build frontend runtime smoke path over live services** - `06cd04f` (feat)
-2. **Task 2: Add release hygiene consistency checks and closure evidence outputs** - `c1f7cdb` (feat)
+2. **Task 2: Add release hygiene consistency checks and closure evidence outputs** - `c1f7cdb` (feat), `3e66a48` (fix)
 
 ## Files Created/Modified
 - `infra/scripts/dev-smoke.ps1` - Semiautomated live runtime smoke checks with explicit failure classes.
@@ -79,7 +79,7 @@ Each task was committed atomically:
 - **Fix:** Reworked verification template generation to placeholder formatting and updated smoke invocation handling to capture failure status deterministically.
 - **Files modified:** `infra/scripts/dev-evidence.ps1`
 - **Verification:** `powershell -ExecutionPolicy Bypass -File infra/scripts/dev-evidence.ps1` completed and generated evidence outputs/verification ledger.
-- **Committed in:** `c1f7cdb`
+- **Committed in:** `c1f7cdb`, `3e66a48`
 
 ---
 
