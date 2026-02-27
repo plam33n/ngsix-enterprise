@@ -1,0 +1,46 @@
+{
+  "index_patterns": ["audit-evidence*"],
+  "priority": 255,
+  "template": {
+    "settings": {
+      "index": {
+        "append_only": {
+          "enabled": true
+        },
+        "number_of_shards": "1",
+        "number_of_replicas": "1",
+        "plugins": {
+          "index_state_management": {
+            "policy_id": "audit-evidence-retention"
+          }
+        }
+      }
+    },
+    "mappings": {
+      "dynamic": "strict",
+      "properties": {
+        "exportId": { "type": "keyword" },
+        "exportedAt": { "type": "date" },
+        "scope": { "type": "keyword" },
+        "tenantId": { "type": "keyword" },
+        "recordCount": { "type": "integer" },
+        "manifestHash": { "type": "keyword" },
+        "manifest": { "type": "object", "enabled": false },
+        "artifacts": { "type": "object", "enabled": false },
+        "chainOfCustody": {
+          "properties": {
+            "batchIndex": { "type": "integer" },
+            "previousHash": { "type": "keyword" },
+            "batchHash": { "type": "keyword" },
+            "recordCount": { "type": "integer" }
+          }
+        }
+      }
+    }
+  },
+  "_meta": {
+    "description": "Append-only ISO evidence exports with signed custody metadata",
+    "retention_days_online": 365,
+    "archive_state": "archive"
+  }
+}

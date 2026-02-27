@@ -1,4 +1,6 @@
 import { generateKeyPairSync } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
@@ -180,5 +182,36 @@ describe("evidence export route", () => {
         exportedAt: "2026-02-27T11:10:00.000Z",
       }),
     ).toThrow(EvidenceExportAuthorizationError);
+  });
+});
+
+describe("evidence retention artifacts", () => {
+  it("defines append-only evidence index template", () => {
+    const template = JSON.parse(
+      readFileSync(resolve(process.cwd(), "infra/opensearch/audit-evidence-index-template.json"), "utf8"),
+    ) as {
+      template: { settings: { index: { append_only: { enabled: boolean } } } };
+      _meta: { retention_days_online: number };
+    };
+
+    expect(template.template.settings.index.append_only.enabled).toBe(true);
+    expect(template._meta.retention_days_online).toBe(365);
+  });
+
+  it("defines retention policy with 365-day baseline and archive transition", () => {
+    const policy = JSON.parse(
+      readFileSync(resolve(process.cwd(), "infra/opensearch/audit-evidence-ism-policy.json"), "utf8"),
+    ) as {
+      policy: {
+        states: Array<{
+          name: string;
+          transitions: Array<{ state_name: string; conditions?: { min_index_age?: string } }>;
+        }>;
+      };
+    };
+
+    const hotState = policy.policy.states.find((state) => state.name === "hot");
+    expect(hotState?.transitions[0]?.state_name).toBe("archive");
+    expect(hotState?.transitions[0]?.conditions?.min_index_age).toBe("365d");
   });
 });
