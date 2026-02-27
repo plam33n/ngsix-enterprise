@@ -1,5 +1,14 @@
 # Enterprise SIEM Platform
 
+## Current Milestone: v2.0 Enterprise SIEM Platform v2.0
+
+**Goal:** Entregar el primer slice vertical de Search end-to-end con OpenSearch, query-api y web operando con datos reales (sin hardcoded).
+
+**Target features:**
+- Ingesta y persistencia real en OpenSearch para consultas de búsqueda
+- Query API conectada a índices reales con filtros/scope de tenant
+- Web de búsqueda conectada al backend real con resultados live
+
 ## What This Is
 
 An enterprise SIEM platform for MSSPs managing multiple customer environments, built around OpenSearch, Kafka, Redis, and a dedicated correlator. It ingests raw security telemetry, normalizes and maps events, and enables fast search, rule management, and alert handling from a personalized frontend. The v1 focus is reliable ingestion/search foundations plus high-value correlation and investigation workflows.
@@ -16,11 +25,9 @@ Ingest and normalize high-volume raw security events reliably so analysts can se
 
 ### Active
 
-- [ ] Ingest raw events and transform them into normalized, mapped events
-- [ ] Provide searchable access to normalized events across tenant data boundaries
-- [ ] Support correlation rules engine and detection content/rule packs
-- [ ] Provide alert/case workflows with investigation timeline for analysts
-- [ ] Deliver AI-assisted incident summaries and next-step suggestions
+- [ ] Deliver first real end-to-end Search vertical (OpenSearch + query-api + web) without hardcoded data
+- [ ] Enforce tenant-scoped real search queries from API through UI execution path
+- [ ] Provide deterministic seed/runtime data path so search UX can be validated on live data
 
 ### Out of Scope
 
@@ -55,4 +62,4 @@ Ingest and normalize high-volume raw security events reliably so analysts can se
 | AI in v1 starts with investigation assistance (summaries + next steps) | High analyst leverage with bounded implementation scope | — Pending |
 
 ---
-*Last updated: 2026-02-26 after initialization*
+*Last updated: 2026-02-27 after starting milestone v2.0*
