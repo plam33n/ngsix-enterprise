@@ -20,6 +20,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 6: Reliability & Compliance Hardening** - Validate SLOs, loss visibility, and ISO 27001-aligned evidence posture. (completed 2026-02-27)
 - [x] **Phase 7: Human Validation & E2E Sign-off** - Close human-needed UX/runtime validations for search and detection analyst flows. (completed 2026-02-27)
 - [x] **Phase 8: Local Runtime Bootstrap & Release Hygiene** - Add runnable local stack bootstrap and finalize roadmap/doc consistency for milestone closure. (completed 2026-02-27 after gap closure 08-05/08-06)
+- [x] **Phase 9: Product Runtime Hardening** - Convert validation runtime into a production-like SIEM runtime with real UI state, real service dependencies, and reproducible end-to-end flows. (completed 2026-02-27)
 
 ## Phase Details
 
@@ -182,6 +183,30 @@ Phases execute in numeric order: 1 -> 1.1 -> 1.2 -> 2 -> 2.1 -> 3
 | 6. Reliability & Compliance Hardening | 3/3 | Complete    | 2026-02-27 |
 | 7. Human Validation & E2E Sign-off | 4/4 | Complete    | 2026-02-27 |
 | 8. Local Runtime Bootstrap & Release Hygiene | 6/6 | Complete    | 2026-02-27 |
+| 9. Product Runtime Hardening | 4/4 | Complete    | 2026-02-27 |
+
+### Phase 9: Product Runtime Hardening
+
+**Goal:** Convert validation runtime into a production-like SIEM runtime.
+**Requirements Intent**:
+- UI real for search, alerts, and cases with persisted state.
+- APIs wired to OpenSearch/Postgres/Redis/Kafka (no hardcoded data).
+- Runtime auth + tenant context enforcement end-to-end.
+- E2E flow reproducible: raw ingest -> normalization -> search -> alert -> case.
+**Depends on:** Phase 8
+**Plans:** 4 plans
+**Success Criteria** (what must be TRUE):
+  1. A browser session creates a saved search, alert filter, and case update, then restarts the web app and still reads the same state from persistent storage.
+  2. Search, alert, and case API routes return data sourced from OpenSearch/Postgres/Redis/Kafka-backed runtime paths, and automated checks fail if mock fixtures or hardcoded payloads are used.
+  3. Every runtime request is rejected without valid auth and tenant context, and authorized requests are tenant-scoped with cross-tenant access attempts returning deterministic authorization errors.
+  4. Given a fixed seed dataset and documented command sequence, the same E2E run consistently produces: ingest accepted, events normalized, searchable records present, at least one alert generated, and at least one case created from that alert.
+  5. The end-to-end verification command emits an artifact set (logs + IDs/timestamps) that proves the ingest -> normalize -> search -> alert -> case chain for milestone acceptance.
+
+Plans:
+- [x] 09-01-PLAN.md - Runtime route anti-mock guards and adapter-path hardening checks
+- [x] 09-02-PLAN.md - Persisted runtime analyst workflow state with restart durability checks
+- [x] 09-03-PLAN.md - Centralized auth and tenant policy enforcement confirmation across runtime APIs
+- [x] 09-04-PLAN.md - Canonical deterministic runtime E2E command and acceptance artifact bundle
 
 ---
-*Last updated: 2026-02-27 after Phase 8 gap-closure execution and tracking sync*
+*Last updated: 2026-02-27 after Phase 9 execution and verification sync*
