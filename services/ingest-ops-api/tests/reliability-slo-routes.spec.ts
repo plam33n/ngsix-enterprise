@@ -133,4 +133,84 @@ describe("reliability slo route status tenant source", () => {
       },
     });
   });
+
+  it("transitions to warning at 70 percent budget consumption and critical at 100 percent", () => {
+    const routes = registerReliabilitySloRoutes({
+      readModel: {
+        getWindowCounters: () => ({
+          ...counters,
+          "5m": {
+            ...counters["5m"],
+            dropped: 7,
+          },
+        }),
+      },
+    });
+
+    const warningResponse = routes.getReliabilitySlo({
+      tenantId: "tenant-a",
+      sourceType: "syslog",
+      sourceId: "edge-1",
+      windows: ["5m"],
+    });
+    expect(warningResponse.ok).toBe(true);
+    if (!warningResponse.ok) {
+      return;
+    }
+    expect(warningResponse.data.windows["5m"].lossPct).toBe(0.007);
+    expect(warningResponse.data.windows["5m"].status).toBe("critical");
+
+    const warningOnlyRoutes = registerReliabilitySloRoutes({
+      readModel: {
+        getWindowCounters: () => ({
+          ...counters,
+          "5m": {
+            ...counters["5m"],
+            events_in: 10_000,
+            dropped: 7,
+          },
+        }),
+      },
+    });
+
+    const responseAtWarning = warningOnlyRoutes.getReliabilitySlo({
+      tenantId: "tenant-a",
+      sourceType: "syslog",
+      sourceId: "edge-1",
+      windows: ["5m"],
+    });
+    expect(responseAtWarning.ok).toBe(true);
+    if (!responseAtWarning.ok) {
+      return;
+    }
+    expect(responseAtWarning.data.windows["5m"].lossPct).toBe(0.0007);
+    expect(responseAtWarning.data.windows["5m"].status).toBe("warning");
+  });
+
+  it("returns deterministic invalid-window payload for malformed window requests", () => {
+    const routes = registerReliabilitySloRoutes({
+      readModel: {
+        getWindowCounters: () => counters,
+      },
+    });
+
+    const response = routes.getReliabilitySlo({
+      tenantId: "tenant-a",
+      sourceType: "syslog",
+      sourceId: "edge-1",
+      windows: ["15m" as "1m"],
+    });
+
+    expect(response).toMatchObject({
+      ok: false,
+      status: 400,
+      error: {
+        code: "INGEST_SLO_INVALID_WINDOW",
+        details: {
+          windows: ["15m"],
+          allowed: ["1m", "5m", "1h"],
+        },
+      },
+    });
+  });
 });
