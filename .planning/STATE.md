@@ -4,17 +4,17 @@ milestone: v1.0
 milestone_name: milestone
 current_phase: 5
 current_phase_name: Alert Triage, Case Workflow & AI Assist
-current_plan: 3
+current_plan: 4
 status: executing
-stopped_at: Completed 05-alert-triage-case-workflow-ai-assist-02-PLAN.md
-last_updated: "2026-02-27T08:20:46.063Z"
+stopped_at: Completed 05-alert-triage-case-workflow-ai-assist-03-PLAN.md
+last_updated: "2026-02-27T08:29:56.764Z"
 last_activity: 2026-02-27
 progress:
   total_phases: 6
   completed_phases: 4
   total_plans: 24
-  completed_plans: 22
-  percent: 92
+  completed_plans: 23
+  percent: 96
 ---
 
 
@@ -33,12 +33,12 @@ See: .planning/PROJECT.md (updated 2026-02-26)
 **Current Phase:** 5
 **Current Phase Name:** Alert Triage, Case Workflow & AI Assist
 **Total Phases:** 6
-**Current Plan:** 3
+**Current Plan:** 4
 **Total Plans in Phase:** 4
 **Status:** Ready to execute
 **Last Activity:** 2026-02-27
 **Last Activity Description:** Completed Phase 05 Plan 01
-**Progress:** [█████████░] 92%
+**Progress:** [██████████] 96%
 
 ## Performance Metrics
 
@@ -80,6 +80,7 @@ See: .planning/PROJECT.md (updated 2026-02-26)
 | Phase 04-detection-correlation-engine P04 | 3 min | 3 tasks | 5 files |
 | Phase 05-alert-triage-case-workflow-ai-assist P01 | 3 min | 3 tasks | 6 files |
 | Phase 05-alert-triage-case-workflow-ai-assist P02 | 4 min | 3 tasks | 5 files |
+| Phase 05-alert-triage-case-workflow-ai-assist P03 | 4 min | 3 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -151,6 +152,9 @@ Recent decisions affecting current work:
 - [Phase 05-alert-triage-case-workflow-ai-assist]: Queue ranking uses weighted severity+recency+dedupe scoring with explicit defaults and deterministic tie-break tuple.
 - [Phase 05-alert-triage-case-workflow-ai-assist]: Claim mutations require unassigned owner precondition and return deterministic 409 conflict codes on races.
 - [Phase 05-alert-triage-case-workflow-ai-assist]: Queue and alert-detail update paths both enforce a shared fixed v1 alert status vocabulary.
+- [Phase 05-alert-triage-case-workflow-ai-assist]: Canonical EvidenceRef uses deterministic kind:tenant:source:v{version} IDs with tenant-safe deep-link validation.
+- [Phase 05-alert-triage-case-workflow-ai-assist]: Case conversion requires deterministic alert-case linking and actor ownership preconditions before conversion.
+- [Phase 05-alert-triage-case-workflow-ai-assist]: Web case workflow transitions and escalation field checks surface fixed error codes/messages for UI determinism.
 
 ### Pending Todos
 
@@ -162,7 +166,7 @@ None yet.
 
 ## Session Continuity
 
-**Last session:** 2026-02-27T08:20:46.061Z
-**Last Date:** 2026-02-27T08:20:46.061Z
-**Stopped At:** Completed 05-alert-triage-case-workflow-ai-assist-02-PLAN.md
+**Last session:** 2026-02-27T08:29:56.761Z
+**Last Date:** 2026-02-27T08:29:56.761Z
+**Stopped At:** Completed 05-alert-triage-case-workflow-ai-assist-03-PLAN.md
 **Resume File:** None

@@ -111,7 +111,7 @@ Plans:
 Plans:
 - [x] 05-01-PLAN.md - Case workflow foundation (schema, transition guards, and append-only timeline stores)
 - [x] 05-02-PLAN.md - Prioritized alert queue, tenant-scoped filters, and explicit claim/status mutations
-- [ ] 05-03-PLAN.md - Alert-to-case conversion, case lifecycle routes, and analyst/team-lead workflow UI
+- [x] 05-03-PLAN.md - Alert-to-case conversion, case lifecycle routes, and analyst/team-lead workflow UI
 - [ ] 05-04-PLAN.md - Evidence-grounded AI summary/suggestions with versioned citations and UI diff view
 
 ### Phase 6: Reliability & Compliance Hardening
@@ -138,8 +138,8 @@ Phases execute in numeric order: 1 -> 1.1 -> 1.2 -> 2 -> 2.1 -> 3
 | 2. Ingestion & Normalization Foundation | 5/5 | Complete    | 2026-02-26 |
 | 3. Search & Investigation Experience | 4/4 | Complete    | 2026-02-27 |
 | 4. Detection & Correlation Engine | 4/4 | Complete    | 2026-02-27 |
-| 5. Alert Triage, Case Workflow & AI Assist | 2/4 | In Progress | - |
+| 5. Alert Triage, Case Workflow & AI Assist | 3/4 | In Progress | - |
 | 6. Reliability & Compliance Hardening | 0/1 | Not started | - |
 
 ---
-*Last updated: 2026-02-27 after Phase 05 Plan 02 completion*
+*Last updated: 2026-02-27 after Phase 05 Plan 03 completion*
