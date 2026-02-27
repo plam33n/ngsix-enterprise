@@ -19,7 +19,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 5: Alert Triage, Case Workflow & AI Assist** - Operationalize alert queue, case lifecycle, and grounded AI guidance. (completed 2026-02-27)
 - [x] **Phase 6: Reliability & Compliance Hardening** - Validate SLOs, loss visibility, and ISO 27001-aligned evidence posture. (completed 2026-02-27)
 - [x] **Phase 7: Human Validation & E2E Sign-off** - Close human-needed UX/runtime validations for search and detection analyst flows. (completed 2026-02-27)
-- [ ] **Phase 8: Local Runtime Bootstrap & Release Hygiene** - Add runnable local stack bootstrap and finalize roadmap/doc consistency for milestone closure.
+- [x] **Phase 8: Local Runtime Bootstrap & Release Hygiene** - Add runnable local stack bootstrap and finalize roadmap/doc consistency for milestone closure. (completed 2026-02-27)
 
 ## Phase Details
 
@@ -158,8 +158,8 @@ Plans:
 **Plans**: 2 plans
 
 Plans:
-- [ ] 08-01-PLAN.md - Canonical docker compose bootstrap contract with single wrapper command and deterministic seed/reset dataset flow
-- [ ] 08-02-PLAN.md - Live-service frontend smoke path plus release hygiene consistency and verification evidence gates
+- [x] 08-01-PLAN.md - Canonical docker compose bootstrap contract with single wrapper command and deterministic seed/reset dataset flow
+- [x] 08-02-PLAN.md - Live-service frontend smoke path plus release hygiene consistency and verification evidence gates
 
 ## Progress
 
@@ -175,7 +175,7 @@ Phases execute in numeric order: 1 -> 1.1 -> 1.2 -> 2 -> 2.1 -> 3
 | 5. Alert Triage, Case Workflow & AI Assist | 6/6 | Complete    | 2026-02-27 |
 | 6. Reliability & Compliance Hardening | 3/3 | Complete    | 2026-02-27 |
 | 7. Human Validation & E2E Sign-off | 2/2 | Complete   | 2026-02-27 |
-| 8. Local Runtime Bootstrap & Release Hygiene | 1/2 | In Progress|  |
+| 8. Local Runtime Bootstrap & Release Hygiene | 2/2 | Complete   | 2026-02-27 |
 
 ---
-*Last updated: 2026-02-27 after Phase 07 Plan 01 completion*
+*Last updated: 2026-02-27 after Phase 08 Plan 02 completion*

@@ -2,19 +2,19 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-current_phase: 7
-current_phase_name: Human Validation & E2E Sign-off
+current_phase: 8
+current_phase_name: Local Runtime Bootstrap & Release Hygiene
 current_plan: 02
 status: verifying
-stopped_at: Completed 08-local-runtime-bootstrap-release-hygiene-01-PLAN.md
-last_updated: "2026-02-27T12:13:00.579Z"
+stopped_at: Completed 08-local-runtime-bootstrap-release-hygiene-02-PLAN.md
+last_updated: "2026-02-27T12:19:18.442Z"
 last_activity: 2026-02-27
 progress:
   total_phases: 8
-  completed_phases: 7
+  completed_phases: 8
   total_plans: 33
-  completed_plans: 32
-  percent: 97
+  completed_plans: 33
+  percent: 100
 ---
 
 
@@ -26,19 +26,19 @@ progress:
 See: .planning/PROJECT.md (updated 2026-02-26)
 
 **Core value:** Ingest and normalize high-volume raw security events reliably so analysts can search everything and operate effective rules/alerts on top.
-**Current focus:** Phase 7: Human Validation & E2E Sign-off
+**Current focus:** Phase 8: Local Runtime Bootstrap & Release Hygiene
 
 ## Current Position
 
-**Current Phase:** 7
-**Current Phase Name:** Human Validation & E2E Sign-off
+**Current Phase:** 8
+**Current Phase Name:** Local Runtime Bootstrap & Release Hygiene
 **Total Phases:** 8
 **Current Plan:** 02
 **Total Plans in Phase:** 2
-**Status:** Phase complete — ready for verification
+**Status:** Phase complete — ready for milestone verification
 **Last Activity:** 2026-02-27
-**Last Activity Description:** Phase 7 Plan 01 complete
-**Progress:** [██████████] 97%
+**Last Activity Description:** Phase 8 Plan 02 complete
+**Progress:** [██████████] 100%
 
 ## Performance Metrics
 
@@ -89,6 +89,7 @@ See: .planning/PROJECT.md (updated 2026-02-26)
 | Phase 07-human-validation-e2e-sign-off P01 | 4 min | 3 tasks | 5 files |
 | Phase 07-human-validation-e2e-sign-off P02 | 12 min | 3 tasks | 6 files |
 | Phase 08-local-runtime-bootstrap-release-hygiene P01 | 20 min | 2 tasks | 6 files |
+| Phase 08-local-runtime-bootstrap-release-hygiene P02 | 25 min | 2 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -184,6 +185,8 @@ Recent decisions affecting current work:
 - [Phase 07-human-validation-e2e-sign-off]: Phase 7 closure requires rerunning Task 3 after local stack bootstrap can reliably start end-to-end flow checks.
 - [Phase 08-local-runtime-bootstrap-release-hygiene]: Enforced one official bootstrap entrypoint via infra/scripts/dev-up.ps1 as the canonical stack-up command.
 - [Phase 08-local-runtime-bootstrap-release-hygiene]: Reset flow stamps datasetVersion and UTC run metadata under infra/fixtures/phase8-v1/runs for reproducible seed evidence.
+- [Phase 08-local-runtime-bootstrap-release-hygiene]: Release closure remains blocked unless stack-up, smoke, and planning consistency gates all pass together.
+- [Phase 08-local-runtime-bootstrap-release-hygiene]: Smoke path validates required surfaces via deterministic live URL checks and explicit failure classes.
 
 ### Pending Todos
 
@@ -192,11 +195,11 @@ None yet.
 ### Blockers/Concerns
 
 yet.
-- Phase 7 sign-off blocked: local stack bootstrap not runnable for human verification flow.
+- Phase 8 closure gate currently blocked until live stack-up and smoke checks are green.
 
 ## Session Continuity
 
 **Last session:** 2026-02-27T12:12:47.439Z
 **Last Date:** 2026-02-27T12:12:47.439Z
-**Stopped At:** Completed 08-local-runtime-bootstrap-release-hygiene-01-PLAN.md
+**Stopped At:** Completed 08-local-runtime-bootstrap-release-hygiene-02-PLAN.md
 **Resume File:** None
