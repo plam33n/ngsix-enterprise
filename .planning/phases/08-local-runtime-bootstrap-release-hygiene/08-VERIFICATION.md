@@ -1,17 +1,22 @@
 ---
 phase: 08-local-runtime-bootstrap-release-hygiene
-verified: 2026-02-27T12:51:58Z
-status: all_verified
+verified: 2026-02-27T12:56:57Z
+status: passed
 score: 6/6 must-haves verified
-gaps: []
+re_verification:
+  previous_status: all_verified
+  previous_score: 6/6
+  gaps_closed: []
+  gaps_remaining: []
+  regressions: []
 ---
 
 # Phase 8: Local Runtime Bootstrap & Release Hygiene Verification Report
 
 **Phase Goal:** Provide a runnable local stack and final documentation hygiene for real end-to-end milestone checks.
-**Verified:** 2026-02-27T12:51:58Z
-**Status:** all_verified
-**Re-verification:** Yes - post-recovery verification after Plan 08-03 bootstrap fixes and Plan 08-04 live smoke rerun.
+**Verified:** 2026-02-27T12:56:57Z
+**Status:** passed
+**Re-verification:** Yes - after gap-closure execution (Plans 08-03 and 08-04).
 
 ## Goal Achievement
 
@@ -19,12 +24,12 @@ gaps: []
 
 | # | Truth | Status | Evidence |
 | --- | --- | --- | --- |
-| 1 | One canonical local runtime command boots the full required stack and fails fast when core services are not healthy. | ✓ VERIFIED | Plan 08-03 updated compose/runtime assumptions and restored healthy canonical bootstrap path through `infra/scripts/dev-up.ps1`. |
-| 2 | A deterministic full reset reseeds a versioned dataset with the same tenant/event/alert/case/AI/audit fixture shape each run. | ✓ VERIFIED | Plan 08-03 reran `infra/scripts/dev-reset.ps1` end-to-end and confirmed deterministic reseed metadata output. |
-| 3 | Bootstrap output records dataset version and run metadata so OPS-03 evidence flows are reproducible. | ✓ VERIFIED | `infra/fixtures/phase8-v1/runs/latest-run.json` records `datasetVersion`, `runId`, and UTC metadata. |
-| 4 | Frontend runtime smoke proves shell, tenant switcher, search, alert detail, and case panel are navigable against live seeded services. | ✓ VERIFIED | Plan 08-04 rerun: `powershell -ExecutionPolicy Bypass -File infra/scripts/dev-smoke.ps1` returned `smokeResult=pass` with checks for `web-shell`, `tenant-switcher`, `search-path`, `alert-detail-path`, and `case-panel-path`; no `SMOKE_FAILURE[NETWORK_UNREACHABLE]`. |
-| 5 | Release hygiene gate blocks closure when roadmap/state/requirements/verification are inconsistent. | ✓ VERIFIED | `infra/scripts/dev-evidence.ps1` gate behavior remains intact and tied to consistency + smoke outcomes. |
-| 6 | Phase 8 emits run evidence with smoke result and dataset metadata suitable for milestone archive and OPS-03 traceability. | ✓ VERIFIED | `infra/fixtures/phase8-v1/runs/latest-evidence.json` continues to capture smoke/stack/consistency and dataset metadata. |
+| 1 | One canonical local runtime command boots the full required stack and fails fast when core services are not healthy. | ✓ VERIFIED | `infra/scripts/dev-up.ps1` binds to `infra/compose/compose.yaml` and enforces unhealthy-service gating (`dev-up.ps1:11`, `:47`, `:98-107`). |
+| 2 | A deterministic full reset reseeds a versioned dataset with the same tenant/event/alert/case/AI/audit fixture shape each run. | ✓ VERIFIED | `infra/scripts/dev-reset.ps1` loads `seed-manifest.json`, enforces required coverage keys, and runs full reset orchestration (`dev-reset.ps1:12`, `:27-28`, `:72-73`). |
+| 3 | Bootstrap output records dataset version and run metadata so OPS-03 evidence flows are reproducible. | ✓ VERIFIED | `infra/fixtures/phase8-v1/runs/latest-run.json` includes `runId`, `datasetVersion`, `seededAtUtc`, and fixture coverage metadata. |
+| 4 | Frontend runtime smoke proves shell, tenant switcher, search, alert detail, and case panel are navigable against live seeded services. | ✓ VERIFIED | `infra/scripts/dev-smoke.ps1` checks all required surfaces and emits pass signature (`dev-smoke.ps1:3`, `:79-80`, `:88-89`, `:97-98`, `:106-107`, `:123`). |
+| 5 | Release hygiene gate blocks closure when roadmap/state/requirements/verification are inconsistent. | ✓ VERIFIED | `infra/scripts/dev-evidence.ps1` evaluates ROADMAP/STATE/REQUIREMENTS/verification consistency and sets `closureGate` (`dev-evidence.ps1:14-17`, `:68`, `:74`, `:77-78`, `:112`). |
+| 6 | Phase 8 emits run evidence with smoke result and dataset metadata suitable for milestone archive and OPS-03 traceability. | ✓ VERIFIED | `infra/scripts/dev-evidence.ps1` writes `latest-evidence.json` with run metadata and gate outcome (`dev-evidence.ps1:116`); artifact exists and contains smoke/stack/consistency fields. |
 
 **Score:** 6/6 truths verified
 
@@ -32,36 +37,35 @@ gaps: []
 
 | Artifact | Expected | Status | Details |
 | --- | --- | --- | --- |
-| `infra/compose/compose.yaml` | Canonical docker compose topology with mandatory service healthchecks and dependency conditions. | ✓ VERIFIED | Runtime-valid image tags and healthchecks in place after Plan 08-03. |
-| `infra/scripts/dev-up.ps1` | Single wrapper command for stack bootstrap, health aggregation, and smoke trigger. | ✓ VERIFIED | Canonical bootstrap flow is executable and aligned with healthy compose runtime. |
-| `infra/scripts/dev-reset.ps1` | Deterministic reset + reseed orchestration. | ✓ VERIFIED | Deterministic full reset path and metadata stamping verified in Plan 08-03. |
-| `infra/fixtures/phase8-v1/seed-manifest.json` | Versioned deterministic dataset contract and metadata stamp source. | ✓ VERIFIED | Dataset contract remains intact and consumed by reset/evidence flows. |
-| `docs/local-runtime/BOOTSTRAP.md` | Runbook documenting canonical command path and strict stack-up definition. | ✓ VERIFIED | Runbook remains aligned to canonical bootstrap path. |
-| `infra/scripts/dev-smoke.ps1` | Semiautomated live-service smoke checks for required frontend runtime surfaces. | ✓ VERIFIED | Live rerun in Plan 08-04 passed all required surface checks. |
-| `docs/local-runtime/FRONTEND-SMOKE.md` | Manual checklist complementing automated smoke checks with explicit expected outcomes. | ✓ VERIFIED | Checklist semantics remain valid; no endpoint/check definition changes required. |
-| `.planning/phases/08-local-runtime-bootstrap-release-hygiene/08-VERIFICATION.md` | Verification ledger tying stack-up, smoke, and consistency checks to pass/fail status. | ✓ VERIFIED | Ledger updated with post-recovery live smoke evidence and final verified status. |
-| `docs/local-runtime/RELEASE-CHECKLIST.md` | Closure checklist requiring green smoke + consistency gate + evidence artifact links. | ✓ VERIFIED | Checklist still enforces closure hygiene requirements. |
+| `infra/compose/compose.yaml` | Canonical docker compose topology with healthchecks and dependency conditions. | ✓ VERIFIED | Exists; runtime-valid pinned images and health/dependency gates present (`compose.yaml:5`, `:35`, `:48`, `:13`, `:41`, `:63`, `:83-92`, `:102-105`). |
+| `infra/scripts/dev-up.ps1` | Single wrapper command for stack bootstrap and health gating. | ✓ VERIFIED | Exists, substantive, and wired to compose health checks. |
+| `infra/scripts/dev-reset.ps1` | Deterministic reset + reseed orchestration with metadata stamp. | ✓ VERIFIED | Exists, substantive, and writes deterministic run artifact (`latest-run.json`). |
+| `infra/fixtures/phase8-v1/seed-manifest.json` | Versioned deterministic dataset contract. | ✓ VERIFIED | Exists and consumed by `dev-reset.ps1` + `dev-evidence.ps1`. |
+| `docs/local-runtime/BOOTSTRAP.md` | Canonical runbook for bootstrap/reset contract. | ✓ VERIFIED | Exists; documents single-path bootstrap and reset semantics. |
+| `infra/scripts/dev-smoke.ps1` | Semiautomated smoke checks for required frontend surfaces. | ✓ VERIFIED | Exists, substantive, and emits explicit failure classes/pass marker. |
+| `docs/local-runtime/FRONTEND-SMOKE.md` | Manual checklist aligned to smoke expectations. | ✓ VERIFIED | Exists; includes required five-surface checklist and expected states. |
+| `docs/local-runtime/RELEASE-CHECKLIST.md` | Closure checklist requiring smoke + consistency + evidence links. | ✓ VERIFIED | Exists; references planning consistency files and run artifacts. |
 
 ### Key Link Verification
 
 | From | To | Via | Status | Details |
 | --- | --- | --- | --- | --- |
-| `infra/scripts/dev-up.ps1` | `infra/compose/compose.yaml` | docker compose up with canonical project/compose file | ✓ WIRED | Bootstrap and compose topology are now runtime-aligned. |
-| `infra/scripts/dev-reset.ps1` | `infra/fixtures/phase8-v1/seed-manifest.json` | fixture version lookup and metadata stamp | ✓ WIRED | Reset continues to stamp manifest-derived dataset version metadata. |
-| `docs/local-runtime/BOOTSTRAP.md` | `infra/scripts/dev-up.ps1` | documented single official bootstrap command | ✓ WIRED | Documentation and runtime bootstrap entrypoint match. |
-| `infra/scripts/dev-smoke.ps1` | `infra/scripts/dev-up.ps1` | smoke run against live stack started by canonical bootstrap path | ✓ WIRED | Smoke run passed against live reachable services. |
-| `infra/scripts/dev-evidence.ps1` | `.planning/phases/08-local-runtime-bootstrap-release-hygiene/08-VERIFICATION.md` | append run metadata and smoke outcome | ✓ WIRED | Verification ledger now reflects current green smoke outcome. |
-| `docs/local-runtime/RELEASE-CHECKLIST.md` | `.planning/ROADMAP.md` | consistency gate includes roadmap/state/requirements/verification checks | ✓ WIRED | Closure documentation remains linked to planning consistency checks. |
+| `infra/scripts/dev-up.ps1` | `infra/compose/compose.yaml` | docker compose preflight/start + health polling | ✓ WIRED | `dev-up.ps1` uses compose file path and health gate loop. |
+| `infra/scripts/dev-reset.ps1` | `infra/fixtures/phase8-v1/seed-manifest.json` | fixture version lookup and required-coverage validation | ✓ WIRED | Manifest path + coverage checks are enforced. |
+| `docs/local-runtime/BOOTSTRAP.md` | `infra/scripts/dev-up.ps1` | documented canonical bootstrap command | ✓ WIRED | Runbook references only canonical script path. |
+| `infra/scripts/dev-smoke.ps1` | local web/API runtime | live shell + tenant + search + alert + case checks | ✓ WIRED | Explicit request paths and status assertions implemented. |
+| `infra/scripts/dev-evidence.ps1` | `.planning/phases/.../08-VERIFICATION.md` | verification ledger append/update | ✓ WIRED | Script targets phase verification file path directly. |
+| `docs/local-runtime/RELEASE-CHECKLIST.md` | planning consistency files | closure gate references ROADMAP/STATE/REQUIREMENTS/VERIFICATION | ✓ WIRED | Checklist explicitly enumerates required consistency sources. |
 
 ### Requirements Coverage
 
 | Requirement | Source Plan | Description | Status | Evidence |
 | --- | --- | --- | --- | --- |
-| OPS-03 | 08-01-PLAN.md, 08-02-PLAN.md, 08-04-PLAN.md | Platform can retain and export audit-relevant records aligned to ISO 27001 controls. | ✓ SATISFIED | Phase 8 runtime evidence chain is now end-to-end green, including live smoke traceability in verification ledger and run artifacts. |
+| OPS-03 | 08-01, 08-02, 08-03, 08-04 | Platform can retain and export audit-relevant records aligned to ISO 27001 controls. | ✓ SATISFIED | Deterministic run + evidence artifacts exist (`latest-run.json`, `latest-evidence.json`), and consistency gate enforces planning/audit hygiene. |
 
 ### Anti-Patterns Found
 
-No blocker anti-patterns detected in phase-modified runtime and documentation artifacts.
+No blocker anti-patterns detected in checked phase artifacts (`TODO/FIXME/placeholders/empty implementations` scan returned none).
 
 ### Human Verification Required
 
@@ -69,9 +73,9 @@ None.
 
 ### Gaps Summary
 
-None. Phase 8 local runtime bootstrap and frontend smoke verification gaps are closed.
+No must-have gaps found in this re-verification pass.
 
 ---
 
-_Verified: 2026-02-27T12:51:58Z_
-_Verifier: Codex (gsd-executor)_
+_Verified: 2026-02-27T12:56:57Z_
+_Verifier: Codex (gsd-verifier)_
