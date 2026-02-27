@@ -4,6 +4,11 @@ import {
   computeTriagePriority,
   DEFAULT_TRIAGE_PRIORITY_WEIGHTS,
 } from "../src/alerts/triage-priority";
+import {
+  AlertQueueRecord,
+  handleAlertQueueListRequest,
+} from "../src/routes/alert-queue";
+import { QueryTenantMembership } from "../src/tenant-context";
 
 describe("alert queue priority score", () => {
   it("computes deterministic score components from severity, recency, and dedupe", () => {
@@ -91,5 +96,140 @@ describe("alert queue priority score", () => {
       recency: 0.198333,
       dedupe: 0.2,
     });
+  });
+});
+
+function queueMemberships(): QueryTenantMembership[] {
+  return [
+    { tenant_id: "tenant-alpha", role: "analyst", state: "active" },
+    { tenant_id: "tenant-bravo", role: "analyst", state: "active" },
+  ];
+}
+
+function queueFixtures(): AlertQueueRecord[] {
+  return [
+    {
+      alert_id: "alert-001",
+      tenant_id: "tenant-alpha",
+      rule_id: "rule-1",
+      rule_version: 1,
+      correlation_run_id: "run-1",
+      evaluated_at: "2026-02-27T00:09:55.000Z",
+      created_at: "2026-02-27T00:09:50.000Z",
+      severity: 5,
+      status: "new",
+      owner_id: null,
+      dedupe_count: 2,
+    },
+    {
+      alert_id: "alert-002",
+      tenant_id: "tenant-alpha",
+      rule_id: "rule-1",
+      rule_version: 1,
+      correlation_run_id: "run-1",
+      evaluated_at: "2026-02-27T00:08:00.000Z",
+      created_at: "2026-02-27T00:08:00.000Z",
+      severity: 4,
+      status: "in_progress",
+      owner_id: "analyst-2",
+      dedupe_count: 9,
+    },
+    {
+      alert_id: "alert-003",
+      tenant_id: "tenant-alpha",
+      rule_id: "rule-2",
+      rule_version: 2,
+      correlation_run_id: "run-2",
+      evaluated_at: "2026-02-27T00:07:00.000Z",
+      created_at: "2026-02-27T00:07:00.000Z",
+      severity: 5,
+      status: "new",
+      owner_id: null,
+      dedupe_count: 20,
+    },
+  ];
+}
+
+describe("alert queue tenant filter cursor behavior", () => {
+  it("enforces tenant-safe queue reads and deterministic order", async () => {
+    const result = await handleAlertQueueListRequest(
+      {
+        memberships: queueMemberships(),
+        requestedTenantId: "tenant-alpha",
+        now: "2026-02-27T00:10:00.000Z",
+      },
+      async () => queueFixtures(),
+    );
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) {
+      throw new Error(`unexpected queue error: ${result.error.code}`);
+    }
+
+    expect(result.activeTenantId).toBe("tenant-alpha");
+    expect(result.items.map((item) => item.alert_id)).toEqual(["alert-003", "alert-001", "alert-002"]);
+    expect(result.items[0].priority.score).toBeGreaterThan(result.items[1].priority.score);
+  });
+
+  it("applies owner status severity filter combinations", async () => {
+    const result = await handleAlertQueueListRequest(
+      {
+        memberships: queueMemberships(),
+        requestedTenantId: "tenant-alpha",
+        ownerId: "unassigned",
+        statuses: ["new"],
+        severities: [5],
+        now: "2026-02-27T00:10:00.000Z",
+      },
+      async () => queueFixtures(),
+    );
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) {
+      throw new Error(`unexpected queue error: ${result.error.code}`);
+    }
+
+    expect(result.items.map((item) => item.alert_id)).toEqual(["alert-003", "alert-001"]);
+    expect(result.items.every((item) => item.owner_id === null)).toBe(true);
+    expect(result.items.every((item) => item.status === "new")).toBe(true);
+  });
+
+  it("returns stable cursor pagination under deterministic sort tuples", async () => {
+    const pageOne = await handleAlertQueueListRequest(
+      {
+        memberships: queueMemberships(),
+        requestedTenantId: "tenant-alpha",
+        limit: 2,
+        now: "2026-02-27T00:10:00.000Z",
+      },
+      async () => queueFixtures(),
+    );
+
+    expect(pageOne.ok).toBe(true);
+    if (!pageOne.ok) {
+      throw new Error(`unexpected queue error: ${pageOne.error.code}`);
+    }
+
+    expect(pageOne.items.map((item) => item.alert_id)).toEqual(["alert-003", "alert-001"]);
+    expect(pageOne.nextCursor).toBeTruthy();
+
+    const pageTwo = await handleAlertQueueListRequest(
+      {
+        memberships: queueMemberships(),
+        requestedTenantId: "tenant-alpha",
+        limit: 2,
+        cursor: pageOne.nextCursor,
+        now: "2026-02-27T00:10:00.000Z",
+      },
+      async () => queueFixtures(),
+    );
+
+    expect(pageTwo.ok).toBe(true);
+    if (!pageTwo.ok) {
+      throw new Error(`unexpected queue error: ${pageTwo.error.code}`);
+    }
+
+    expect(pageTwo.items.map((item) => item.alert_id)).toEqual(["alert-002"]);
+    expect(pageTwo.nextCursor).toBeNull();
   });
 });
