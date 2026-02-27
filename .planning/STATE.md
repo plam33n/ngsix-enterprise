@@ -6,15 +6,15 @@ current_phase: 5
 current_phase_name: Alert Triage, Case Workflow & AI Assist
 current_plan: 4
 status: verifying
-stopped_at: Completed 05-alert-triage-case-workflow-ai-assist-04-PLAN.md
-last_updated: "2026-02-27T08:39:17.864Z"
+stopped_at: Completed 05-alert-triage-case-workflow-ai-assist-05-PLAN.md
+last_updated: "2026-02-27T09:34:38.777Z"
 last_activity: 2026-02-27
 progress:
   total_phases: 6
-  completed_phases: 5
-  total_plans: 24
-  completed_plans: 24
-  percent: 100
+  completed_phases: 4
+  total_plans: 26
+  completed_plans: 25
+  percent: 96
 ---
 
 
@@ -38,7 +38,7 @@ See: .planning/PROJECT.md (updated 2026-02-26)
 **Status:** Phase complete — ready for verification
 **Last Activity:** 2026-02-27
 **Last Activity Description:** Completed Phase 05 Plan 01
-**Progress:** [██████████] 100%
+**Progress:** [██████████] 96%
 
 ## Performance Metrics
 
@@ -159,6 +159,8 @@ Recent decisions affecting current work:
 - [Phase 05-alert-triage-case-workflow-ai-assist]: AI outputs are persisted only after strict schema validation and case-snapshot citation checks.
 - [Phase 05-alert-triage-case-workflow-ai-assist]: Regenerate writes immutable incrementing AI output versions with explicit evidence delta metadata.
 - [Phase 05-alert-triage-case-workflow-ai-assist]: Case AI panel remains advisory-only and never enables autonomous execution actions.
+- [Phase 05-alert-triage-case-workflow-ai-assist]: Runtime integration tests assert deterministic success/error envelopes at server entrypoints to mirror route-contract behavior.
+- [Phase 05-alert-triage-case-workflow-ai-assist]: Service runtimes expose explicit request-path dispatch and delegate business logic to existing route handlers only.
 
 ### Pending Todos
 
@@ -170,7 +172,7 @@ None yet.
 
 ## Session Continuity
 
-**Last session:** 2026-02-27T08:39:17.862Z
-**Last Date:** 2026-02-27T08:39:17.862Z
-**Stopped At:** Completed 05-alert-triage-case-workflow-ai-assist-04-PLAN.md
+**Last session:** 2026-02-27T09:34:38.771Z
+**Last Date:** 2026-02-27T09:34:38.771Z
+**Stopped At:** Completed 05-alert-triage-case-workflow-ai-assist-05-PLAN.md
 **Resume File:** None
