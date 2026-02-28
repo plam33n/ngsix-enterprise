@@ -79,16 +79,15 @@ a {
 .elastic-global-search {
   width: 100%;
   max-width: 540px;
-  height: 30px;
-  border-radius: 4px;
-  border: 1px solid #4f5c74;
-  background: #232830;
-  color: #fff;
-  padding: 0 10px;
-  font-size: 13px;
 }
 
-.elastic-global-search::placeholder {
+.elastic-global-search .euiFieldSearch {
+  background: #232830;
+  border-color: #4f5c74;
+  color: #fff;
+}
+
+.elastic-global-search .euiFieldSearch::placeholder {
   color: #b8c2d2;
 }
 
@@ -298,52 +297,8 @@ label {
 }
 
 input,
-select,
-button {
-  border-radius: 4px;
-  border: 1px solid #c7d0dd;
-  background: #fff;
-  color: #343741;
-  padding: 0 10px;
-  font-size: 14px;
-  height: 32px;
-}
-
-input:focus,
-select:focus {
-  outline: 2px solid #36a2ef4f;
-  border-color: #006bb4;
-}
-
 input {
   min-width: 300px;
-}
-
-button {
-  background: #e8f3fb;
-  color: #006bb4;
-  border-color: #b3ddf8;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-button:hover {
-  background: #d3e9f9;
-}
-
-button:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-
-button.secondary {
-  background: #fff;
-  color: #343741;
-  border-color: #c7d0dd;
-}
-
-button.secondary:hover {
-  background: #f5f7fa;
 }
 
 .columns {
@@ -361,6 +316,13 @@ button.secondary:hover {
   border-radius: 16px;
   background: #f5f7fa;
   border: 1px solid #d3dae6;
+}
+
+.badge-actions {
+  display: inline-flex;
+  margin-left: 6px;
+  gap: 2px;
+  vertical-align: middle;
 }
 
 .icon {
@@ -537,7 +499,9 @@ tbody tr:hover {
     max-width: 260px;
   }
 
-  input {
+  input,
+  .euiFieldText,
+  .euiFieldSearch {
     min-width: 220px;
     width: 100%;
   }

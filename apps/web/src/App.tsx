@@ -1,5 +1,14 @@
 import { ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { Link, NavLink, Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
+import {
+  EuiButton,
+  EuiButtonEmpty,
+  EuiButtonIcon,
+  EuiFieldSearch,
+  EuiFieldText,
+  EuiSelect,
+  EuiSelectOption,
+} from "@elastic/eui";
 import { DEFAULT_SEARCH_COLUMNS } from "./components/search/search-table-model";
 import {
   DashboardApiPayload,
@@ -323,6 +332,29 @@ function SearchPage() {
     refresh();
   };
 
+  const tenantOptions: EuiSelectOption[] = tenants.map((tenant) => ({
+    value: tenant.id,
+    text: tenant.name,
+  }));
+
+  const filterFieldOptions: EuiSelectOption[] = [
+    { value: "event.category", text: "event.category" },
+    { value: "host.name", text: "host.name" },
+    { value: "user.name", text: "user.name" },
+    { value: "source.ip", text: "source.ip" },
+  ];
+
+  const columnOptions: EuiSelectOption[] = [
+    { value: "", text: "Select..." },
+    ...availableColumns.map((column) => ({ value: column, text: column })),
+  ];
+
+  const pageSizeOptions: EuiSelectOption[] = [
+    { value: "25", text: "25" },
+    { value: "50", text: "50" },
+    { value: "100", text: "100" },
+  ];
+
   return (
     <div className="layout">
       <header className="header">
@@ -333,53 +365,45 @@ function SearchPage() {
       <section className="toolbar" data-siem-surface="tenant">
         <label>
           Tenant
-          <select
+          <EuiSelect
+            options={tenantOptions}
             value={tenantId}
             onChange={(event) => {
               setTenantId(event.target.value);
             }}
-          >
-            {tenants.map((tenant) => (
-              <option key={tenant.id} value={tenant.id}>
-                {tenant.name}
-              </option>
-            ))}
-          </select>
+          />
         </label>
         <label>
           Query (KQL/Lucene)
-          <input
+          <EuiFieldSearch
             value={snapshot.queryDraft}
             onChange={(event) => {
               store.setQueryDraft(event.target.value);
               refresh();
             }}
-            onKeyDown={(event) => {
-              if (event.key === "Enter") {
-                void runSearch("enter");
-              }
-            }}
+            onSearch={() => void runSearch("enter")}
             placeholder="event.category:authentication AND host.name:wkst-alpha-01"
+            fullWidth
+            isClearable={false}
           />
         </label>
-        <button onClick={() => void runSearch("button")}>Search</button>
+        <EuiButton onClick={() => void runSearch("button")}>Search</EuiButton>
       </section>
 
       <section className="toolbar" data-siem-surface="search">
         <label>
           Filter Field
-          <select value={filterField} onChange={(event) => setFilterField(event.target.value)}>
-            <option value="event.category">event.category</option>
-            <option value="host.name">host.name</option>
-            <option value="user.name">user.name</option>
-            <option value="source.ip">source.ip</option>
-          </select>
+          <EuiSelect
+            options={filterFieldOptions}
+            value={filterField}
+            onChange={(event) => setFilterField(event.target.value)}
+          />
         </label>
         <label>
           Filter Value
-          <input value={filterValue} onChange={(event) => setFilterValue(event.target.value)} />
+          <EuiFieldText value={filterValue} onChange={(event) => setFilterValue(event.target.value)} />
         </label>
-        <button
+        <EuiButton
           onClick={() => {
             const nextFilters = filterValue.trim().length > 0
               ? { ...snapshot.filters, [filterField]: filterValue.trim() }
@@ -392,9 +416,8 @@ function SearchPage() {
           }}
         >
           Apply Filter
-        </button>
-        <button
-          className="secondary"
+        </EuiButton>
+        <EuiButtonEmpty
           onClick={() => {
             store.resetFilters();
             setFilterValue("");
@@ -402,23 +425,16 @@ function SearchPage() {
           }}
         >
           Reset Filters
-        </button>
+        </EuiButtonEmpty>
       </section>
 
       <section className="toolbar">
         <label>
           Add Column
-          <select value={newColumn} onChange={(event) => setNewColumn(event.target.value)}>
-            <option value="">Select...</option>
-            {availableColumns.map((column) => (
-              <option key={column} value={column}>
-                {column}
-              </option>
-            ))}
-          </select>
+          <EuiSelect options={columnOptions} value={newColumn} onChange={(event) => setNewColumn(event.target.value)} />
         </label>
-        <button
-          disabled={newColumn.length === 0}
+        <EuiButton
+          isDisabled={newColumn.length === 0}
           onClick={() => {
             if (!newColumn) {
               return;
@@ -429,16 +445,17 @@ function SearchPage() {
           }}
         >
           Add
-        </button>
+        </EuiButton>
       </section>
 
       <section className="columns">
         {snapshot.columns.map((column, index) => (
           <div key={column} className="column-chip">
             <span>{column}</span>
-            <button
-              className="icon"
-              disabled={index === 0}
+            <EuiButtonIcon
+              iconType="sortUp"
+              aria-label="move up"
+              isDisabled={index === 0}
               onClick={() => {
                 const next = [...snapshot.columns];
                 const swap = next[index - 1]!;
@@ -447,12 +464,11 @@ function SearchPage() {
                 store.reorderColumns(next);
                 refresh();
               }}
-            >
-              ↑
-            </button>
-            <button
-              className="icon"
-              disabled={index === snapshot.columns.length - 1}
+            />
+            <EuiButtonIcon
+              iconType="sortDown"
+              aria-label="move down"
+              isDisabled={index === snapshot.columns.length - 1}
               onClick={() => {
                 const next = [...snapshot.columns];
                 const swap = next[index + 1]!;
@@ -461,19 +477,17 @@ function SearchPage() {
                 store.reorderColumns(next);
                 refresh();
               }}
-            >
-              ↓
-            </button>
+            />
             {!mandatory.has(column) && (
-              <button
-                className="icon danger"
+              <EuiButtonIcon
+                iconType="cross"
+                aria-label="remove column"
+                color="danger"
                 onClick={() => {
                   store.setColumns(snapshot.columns.filter((item) => item !== column));
                   refresh();
                 }}
-              >
-                X
-              </button>
+              />
             )}
           </div>
         ))}
@@ -484,9 +498,9 @@ function SearchPage() {
           <strong>{snapshot.errorState.title}</strong>
           <span>{snapshot.errorState.code}</span>
           {snapshot.errorState.retryable && (
-            <button className="secondary" onClick={() => void runSearch("button")}>
+            <EuiButtonEmpty onClick={() => void runSearch("button")}>
               Retry
-            </button>
+            </EuiButtonEmpty>
           )}
         </section>
       )}
@@ -536,41 +550,36 @@ function SearchPage() {
       <section className="toolbar">
         <label>
           Page Size
-          <select
-            value={snapshot.page.size}
+          <EuiSelect
+            options={pageSizeOptions}
+            value={String(snapshot.page.size)}
             onChange={(event) => {
               store.setPageSize(Number(event.target.value) as 25 | 50 | 100);
               refresh();
             }}
-          >
-            <option value={25}>25</option>
-            <option value={50}>50</option>
-            <option value={100}>100</option>
-          </select>
+          />
         </label>
-        <button
-          className="secondary"
-          disabled={currentPage <= 1}
+        <EuiButtonEmpty
+          isDisabled={currentPage <= 1}
           onClick={() => {
             store.setPage(currentPage - 1);
             void runSearch("button");
           }}
         >
           Prev
-        </button>
+        </EuiButtonEmpty>
         <span>
           Page {currentPage} / {totalPages} (total {snapshot.page.total})
         </span>
-        <button
-          className="secondary"
-          disabled={currentPage >= totalPages}
+        <EuiButtonEmpty
+          isDisabled={currentPage >= totalPages}
           onClick={() => {
             store.setPage(currentPage + 1);
             void runSearch("button");
           }}
         >
           Next
-        </button>
+        </EuiButtonEmpty>
       </section>
 
       <section className="toolbar nav-links">
@@ -584,15 +593,14 @@ function SearchPage() {
         <h3>Detail Panel</h3>
         {snapshot.detailPanel.eventId && selectedItem ? (
           <>
-            <button
-              className="secondary"
+            <EuiButtonEmpty
               onClick={() => {
                 store.closeDetailPanel();
                 refresh();
               }}
             >
               Close
-            </button>
+            </EuiButtonEmpty>
             <pre>{JSON.stringify(selectedItem, null, 2)}</pre>
           </>
         ) : (
@@ -654,6 +662,19 @@ function DashboardPage() {
     return <div className="loading">Loading dashboard...</div>;
   }
 
+  const tenantOptions: EuiSelectOption[] = tenants.map((tenant) => ({
+    value: tenant.id,
+    text: tenant.name,
+  }));
+  const personaOptions: EuiSelectOption[] = DASHBOARD_PERSONAS.map((item) => ({
+    value: item,
+    text: item,
+  }));
+  const widgetOptions: EuiSelectOption[] = [
+    { value: "", text: "Select..." },
+    ...availableToAdd.map((widget) => ({ value: widget.id, text: widget.title })),
+  ];
+
   return (
     <div className="layout">
       <header className="header">
@@ -664,46 +685,28 @@ function DashboardPage() {
       <section className="toolbar">
         <label>
           Tenant
-          <select value={tenantId} onChange={(event) => setTenantId(event.target.value)}>
-            {tenants.map((tenant) => (
-              <option key={tenant.id} value={tenant.id}>
-                {tenant.name}
-              </option>
-            ))}
-          </select>
+          <EuiSelect options={tenantOptions} value={tenantId} onChange={(event) => setTenantId(event.target.value)} />
         </label>
         <label>
           Persona
-          <select
+          <EuiSelect
+            options={personaOptions}
             value={persona}
             onChange={(event) => {
               setPersona(event.target.value as DashboardPersona);
               setNewWidgetId("");
             }}
-          >
-            {DASHBOARD_PERSONAS.map((item) => (
-              <option key={item} value={item}>
-                {item}
-              </option>
-            ))}
-          </select>
+          />
         </label>
       </section>
 
       <section className="toolbar">
         <label>
           Add widget
-          <select value={newWidgetId} onChange={(event) => setNewWidgetId(event.target.value)}>
-            <option value="">Select...</option>
-            {availableToAdd.map((widget) => (
-              <option key={widget.id} value={widget.id}>
-                {widget.title}
-              </option>
-            ))}
-          </select>
+          <EuiSelect options={widgetOptions} value={newWidgetId} onChange={(event) => setNewWidgetId(event.target.value)} />
         </label>
-        <button
-          disabled={newWidgetId.length === 0}
+        <EuiButton
+          isDisabled={newWidgetId.length === 0}
           onClick={() => {
             if (!newWidgetId) {
               return;
@@ -713,9 +716,8 @@ function DashboardPage() {
           }}
         >
           Add
-        </button>
-        <button
-          className="secondary"
+        </EuiButton>
+        <EuiButtonEmpty
           onClick={() => {
             const defaults = DASHBOARD_DEFAULT_WIDGET_IDS[persona].filter((id) => widgetById.has(id));
             const nextIds = defaults.length > 0 ? defaults : shellModel.widgets.map((widget) => widget.id);
@@ -724,7 +726,7 @@ function DashboardPage() {
           }}
         >
           Reset layout
-        </button>
+        </EuiButtonEmpty>
       </section>
 
       <section className="dashboard-grid" data-siem-surface="dashboard">
@@ -738,9 +740,10 @@ function DashboardPage() {
                 </p>
               </div>
               <div className="widget-controls">
-                <button
-                  className="icon"
-                  disabled={index === 0}
+                <EuiButtonIcon
+                  iconType="sortUp"
+                  aria-label="move up"
+                  isDisabled={index === 0}
                   onClick={() => {
                     const next = [...widgetIds];
                     const swap = next[index - 1]!;
@@ -748,12 +751,11 @@ function DashboardPage() {
                     next[index] = swap;
                     updateWidgetIds(next);
                   }}
-                >
-                  ↑
-                </button>
-                <button
-                  className="icon"
-                  disabled={index === widgetIds.length - 1}
+                />
+                <EuiButtonIcon
+                  iconType="sortDown"
+                  aria-label="move down"
+                  isDisabled={index === widgetIds.length - 1}
                   onClick={() => {
                     const next = [...widgetIds];
                     const swap = next[index + 1]!;
@@ -761,17 +763,15 @@ function DashboardPage() {
                     next[index] = swap;
                     updateWidgetIds(next);
                   }}
-                >
-                  ↓
-                </button>
-                <button
-                  className="icon danger"
+                />
+                <EuiButtonIcon
+                  iconType="cross"
+                  color="danger"
+                  aria-label="remove widget"
                   onClick={() => {
                     updateWidgetIds(widgetIds.filter((item) => item !== widget.id));
                   }}
-                >
-                  X
-                </button>
+                />
               </div>
             </header>
             <div className="widget-value">{formatWidgetValue(widget.value)}</div>
@@ -953,30 +953,35 @@ function AppShell(props: { children: ReactNode }) {
           <div className="elastic-brand">elastic</div>
         </div>
         <nav className="elastic-top-tabs" aria-label="global sections">
-          <button className="top-tab active">Security</button>
+          <EuiButtonEmpty size="xs" className="top-tab active">
+            Security
+          </EuiButtonEmpty>
         </nav>
-        <input className="elastic-global-search" placeholder="Find apps, content, and more." />
+        <EuiFieldSearch
+          className="elastic-global-search"
+          compressed
+          placeholder="Find apps, content, and more."
+          isClearable={false}
+        />
         <div className="elastic-top-actions">
-          <button className="top-icon" aria-label="help">
-            ○
-          </button>
-          <button className="top-icon" aria-label="apps">
-            ◌
-          </button>
-          <button className="top-user">A</button>
+          <EuiButtonIcon className="top-icon" iconType="help" aria-label="help" />
+          <EuiButtonIcon className="top-icon" iconType="apps" aria-label="apps" />
+          <EuiButtonIcon className="top-user" iconType="user" aria-label="profile" />
         </div>
       </header>
       <div className="elastic-subbar">
         <div className="elastic-subbar-left">
-          <button className="subbar-menu" aria-label="menu">
-            ☰
-          </button>
+          <EuiButtonIcon className="subbar-menu" iconType="menu" aria-label="menu" />
           <span className="subbar-chip subbar-chip-primary">Security</span>
           <span className="subbar-chip">All insights</span>
         </div>
         <div className="elastic-sub-actions">
-          <button className="subbar-link">Add integrations</button>
-          <button className="subbar-link">AI Assistant</button>
+          <EuiButtonEmpty className="subbar-link" size="xs">
+            Add integrations
+          </EuiButtonEmpty>
+          <EuiButtonEmpty className="subbar-link" size="xs">
+            AI Assistant
+          </EuiButtonEmpty>
         </div>
       </div>
       <div className="elastic-body">
