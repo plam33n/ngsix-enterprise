@@ -301,11 +301,106 @@ function clearPersistedDashboardLayout(tenantId: string, persona: DashboardPerso
   window.localStorage.removeItem(getDashboardLayoutStorageKey(tenantId, persona));
 }
 
+interface SavedSearchView {
+  id: string;
+  name: string;
+  queryDraft: string;
+  filters: Record<string, string | string[]>;
+  columns: string[];
+  sort: Array<Record<string, "asc" | "desc">>;
+  pageSize: 25 | 50 | 100;
+}
+
+function getSavedViewsStorageKey(tenantId: string, userId: string): string {
+  return `search-saved-views:${tenantId}:${userId}`;
+}
+
+function loadSavedViews(tenantId: string, userId: string): SavedSearchView[] {
+  const raw = window.localStorage.getItem(getSavedViewsStorageKey(tenantId, userId));
+  if (!raw) {
+    return [];
+  }
+  try {
+    const parsed = JSON.parse(raw) as unknown;
+    if (!Array.isArray(parsed)) {
+      return [];
+    }
+    return parsed.filter((item) => {
+      const candidate = item as Partial<SavedSearchView>;
+      return (
+        typeof candidate.id === "string" &&
+        typeof candidate.name === "string" &&
+        typeof candidate.queryDraft === "string" &&
+        candidate.filters &&
+        typeof candidate.filters === "object" &&
+        Array.isArray(candidate.columns) &&
+        Array.isArray(candidate.sort) &&
+        typeof candidate.pageSize === "number"
+      );
+    }) as SavedSearchView[];
+  } catch {
+    return [];
+  }
+}
+
+function persistSavedViews(tenantId: string, userId: string, views: SavedSearchView[]): void {
+  window.localStorage.setItem(getSavedViewsStorageKey(tenantId, userId), JSON.stringify(views));
+}
+
+function escapeCsvCell(value: unknown): string {
+  const text = String(value ?? "");
+  if (text.includes(",") || text.includes("\"") || text.includes("\n")) {
+    return `"${text.replaceAll("\"", "\"\"")}"`;
+  }
+  return text;
+}
+
+function exportRowsToCsv(rows: Array<Record<string, unknown>>, columns: string[], fileName: string): void {
+  const header = columns.join(",");
+  const lines = rows.map((row) => columns.map((column) => escapeCsvCell(row[column])).join(","));
+  const csv = [header, ...lines].join("\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = fileName;
+  document.body.appendChild(anchor);
+  anchor.click();
+  document.body.removeChild(anchor);
+  URL.revokeObjectURL(url);
+}
+
 function SearchPage() {
   const { tenants, tenantId, setTenantId, snapshot, store, refresh } = useSearchStore();
   const [newColumn, setNewColumn] = useState<string>("");
   const [filterField, setFilterField] = useState<string>("event.category");
   const [filterValue, setFilterValue] = useState<string>("");
+  const [sortField, setSortField] = useState<string>("@timestamp");
+  const [sortDirection, setSortDirection] = useState<"asc" | "desc">("desc");
+  const [viewName, setViewName] = useState<string>("");
+  const [selectedViewId, setSelectedViewId] = useState<string>("");
+  const [savedViews, setSavedViews] = useState<SavedSearchView[]>([]);
+
+  useEffect(() => {
+    const views = loadSavedViews(tenantId, DEFAULT_USER_ID);
+    setSavedViews(views);
+    setSelectedViewId(views[0]?.id ?? "");
+  }, [tenantId]);
+
+  useEffect(() => {
+    if (!snapshot) {
+      return;
+    }
+    const firstSort = snapshot.sort[0];
+    if (!firstSort) {
+      return;
+    }
+    const [field, direction] = Object.entries(firstSort)[0] ?? [];
+    if (field && (direction === "asc" || direction === "desc")) {
+      setSortField(field);
+      setSortDirection(direction);
+    }
+  }, [snapshot]);
 
   if (!snapshot) {
     return <div className="loading">Loading search...</div>;
@@ -355,6 +450,25 @@ function SearchPage() {
     { value: "100", text: "100" },
   ];
 
+  const sortFieldOptions: EuiSelectOption[] = [
+    { value: "@timestamp", text: "@timestamp" },
+    { value: "event.id", text: "event.id" },
+    { value: "event.category", text: "event.category" },
+    { value: "host.name", text: "host.name" },
+    { value: "user.name", text: "user.name" },
+    { value: "severity", text: "severity" },
+  ];
+
+  const savedViewOptions: EuiSelectOption[] = [
+    { value: "", text: "Select view..." },
+    ...savedViews.map((view) => ({ value: view.id, text: view.name })),
+  ];
+
+  const activeFilterChips = Object.entries(snapshot.filters).map(([field, value]) => ({
+    field,
+    value: Array.isArray(value) ? value.join(", ") : String(value),
+  }));
+
   return (
     <div className="layout">
       <header className="header">
@@ -390,6 +504,99 @@ function SearchPage() {
         <EuiButton onClick={() => void runSearch("button")}>Search</EuiButton>
       </section>
 
+      <section className="toolbar">
+        <label>
+          Saved Views
+          <EuiSelect
+            options={savedViewOptions}
+            value={selectedViewId}
+            onChange={(event) => setSelectedViewId(event.target.value)}
+          />
+        </label>
+        <EuiButtonEmpty
+          isDisabled={!selectedViewId}
+          onClick={() => {
+            const view = savedViews.find((item) => item.id === selectedViewId);
+            if (!view) {
+              return;
+            }
+            store.setQueryDraft(view.queryDraft);
+            store.setFilters(view.filters);
+            store.setColumns(view.columns);
+            store.setSort(view.sort);
+            store.setPageSize(view.pageSize);
+            store.setPage(1);
+            refresh();
+            void runSearch("button");
+          }}
+        >
+          Load View
+        </EuiButtonEmpty>
+        <EuiButtonEmpty
+          isDisabled={!selectedViewId}
+          onClick={() => {
+            const nextViews = savedViews.filter((item) => item.id !== selectedViewId);
+            setSavedViews(nextViews);
+            setSelectedViewId(nextViews[0]?.id ?? "");
+            persistSavedViews(tenantId, DEFAULT_USER_ID, nextViews);
+          }}
+        >
+          Delete View
+        </EuiButtonEmpty>
+        <label>
+          New View Name
+          <EuiFieldText value={viewName} onChange={(event) => setViewName(event.target.value)} />
+        </label>
+        <EuiButton
+          isDisabled={viewName.trim().length === 0}
+          onClick={() => {
+            const newView: SavedSearchView = {
+              id: `view-${Date.now()}`,
+              name: viewName.trim(),
+              queryDraft: snapshot.queryDraft,
+              filters: { ...snapshot.filters },
+              columns: [...snapshot.columns],
+              sort: snapshot.sort.map((entry) => ({ ...entry })),
+              pageSize: snapshot.page.size,
+            };
+            const nextViews = [newView, ...savedViews];
+            setSavedViews(nextViews);
+            setSelectedViewId(newView.id);
+            setViewName("");
+            persistSavedViews(tenantId, DEFAULT_USER_ID, nextViews);
+          }}
+        >
+          Save Current View
+        </EuiButton>
+      </section>
+
+      <section className="toolbar">
+        <label>
+          Sort Field
+          <EuiSelect options={sortFieldOptions} value={sortField} onChange={(event) => setSortField(event.target.value)} />
+        </label>
+        <label>
+          Direction
+          <EuiSelect
+            options={[
+              { value: "asc", text: "asc" },
+              { value: "desc", text: "desc" },
+            ]}
+            value={sortDirection}
+            onChange={(event) => setSortDirection(event.target.value as "asc" | "desc")}
+          />
+        </label>
+        <EuiButton
+          onClick={() => {
+            store.setSort([{ [sortField]: sortDirection }, { "event.id": "asc" }]);
+            refresh();
+            void runSearch("button");
+          }}
+        >
+          Apply Sort
+        </EuiButton>
+      </section>
+
       <section className="toolbar" data-siem-surface="search">
         <label>
           Filter Field
@@ -405,10 +612,18 @@ function SearchPage() {
         </label>
         <EuiButton
           onClick={() => {
-            const nextFilters = filterValue.trim().length > 0
-              ? { ...snapshot.filters, [filterField]: filterValue.trim() }
+            const normalizedInput = filterValue
+              .split(",")
+              .map((item) => item.trim())
+              .filter((item) => item.length > 0);
+            const hasFilterPayload = normalizedInput.length > 0;
+            const normalizedValue: string | string[] = normalizedInput.length === 1
+              ? normalizedInput[0]!
+              : normalizedInput;
+            const nextFilters = hasFilterPayload
+              ? { ...snapshot.filters, [filterField]: normalizedValue }
               : { ...snapshot.filters };
-            if (filterValue.trim().length === 0) {
+            if (!hasFilterPayload) {
               delete nextFilters[filterField];
             }
             store.setFilters(nextFilters);
@@ -427,6 +642,27 @@ function SearchPage() {
           Reset Filters
         </EuiButtonEmpty>
       </section>
+
+      {activeFilterChips.length > 0 && (
+        <section className="columns">
+          {activeFilterChips.map((chip) => (
+            <div key={chip.field} className="column-chip">
+              <span>{chip.field}: {chip.value}</span>
+              <EuiButtonIcon
+                iconType="cross"
+                color="danger"
+                aria-label={`remove filter ${chip.field}`}
+                onClick={() => {
+                  const nextFilters = { ...snapshot.filters };
+                  delete nextFilters[chip.field];
+                  store.setFilters(nextFilters);
+                  refresh();
+                }}
+              />
+            </div>
+          ))}
+        </section>
+      )}
 
       <section className="toolbar">
         <label>
@@ -572,6 +808,13 @@ function SearchPage() {
           Page {currentPage} / {totalPages} (total {snapshot.page.total})
         </span>
         <EuiButtonEmpty
+          onClick={() => {
+            exportRowsToCsv(snapshot.rows, snapshot.columns, `search-${tenantId}-${Date.now()}.csv`);
+          }}
+        >
+          Export CSV
+        </EuiButtonEmpty>
+        <EuiButtonEmpty
           isDisabled={currentPage >= totalPages}
           onClick={() => {
             store.setPage(currentPage + 1);
@@ -593,6 +836,50 @@ function SearchPage() {
         <h3>Detail Panel</h3>
         {snapshot.detailPanel.eventId && selectedItem ? (
           <>
+            <div className="toolbar">
+              <EuiButtonEmpty
+                size="s"
+                onClick={() => {
+                  const hostName = String(readPath(selectedItem, "host.name") ?? "").trim();
+                  if (!hostName) {
+                    return;
+                  }
+                  store.setFilters({ ...snapshot.filters, "host.name": hostName });
+                  refresh();
+                  void runSearch("button");
+                }}
+              >
+                Pivot host
+              </EuiButtonEmpty>
+              <EuiButtonEmpty
+                size="s"
+                onClick={() => {
+                  const userName = String(readPath(selectedItem, "user.name") ?? "").trim();
+                  if (!userName) {
+                    return;
+                  }
+                  store.setFilters({ ...snapshot.filters, "user.name": userName });
+                  refresh();
+                  void runSearch("button");
+                }}
+              >
+                Pivot user
+              </EuiButtonEmpty>
+              <EuiButtonEmpty
+                size="s"
+                onClick={() => {
+                  const sourceIp = String(readPath(selectedItem, "source.ip") ?? "").trim();
+                  if (!sourceIp) {
+                    return;
+                  }
+                  store.setFilters({ ...snapshot.filters, "source.ip": sourceIp });
+                  refresh();
+                  void runSearch("button");
+                }}
+              >
+                Pivot source.ip
+              </EuiButtonEmpty>
+            </div>
             <EuiButtonEmpty
               onClick={() => {
                 store.closeDetailPanel();
