@@ -948,11 +948,21 @@ function AppShell(props: { children: ReactNode }) {
   return (
     <div className="elastic-shell">
       <header className="elastic-topbar">
-        <div className="elastic-brand">Elastic SIEM</div>
-        <input className="elastic-global-search" placeholder="Search Elastic" />
+        <div className="elastic-brand">elastic</div>
+        <nav className="elastic-top-tabs">
+          <button className="top-tab">Observability</button>
+          <button className="top-tab active">Security</button>
+          <button className="top-tab">Enterprise Search</button>
+        </nav>
+        <input className="elastic-global-search" placeholder="Search…" />
         <div className="elastic-top-actions">
-          <button className="secondary">Help</button>
-          <button className="secondary">Profile</button>
+          <button className="top-icon" aria-label="help">
+            ?
+          </button>
+          <button className="top-icon" aria-label="apps">
+            +
+          </button>
+          <button className="top-user">A</button>
         </div>
       </header>
       <div className="elastic-subbar">
