@@ -948,28 +948,35 @@ function AppShell(props: { children: ReactNode }) {
   return (
     <div className="elastic-shell">
       <header className="elastic-topbar">
-        <div className="elastic-brand">elastic</div>
-        <nav className="elastic-top-tabs">
-          <button className="top-tab">Observability</button>
+        <div className="elastic-brand-wrap">
+          <span className="elastic-logo-mark" />
+          <div className="elastic-brand">elastic</div>
+        </div>
+        <nav className="elastic-top-tabs" aria-label="global sections">
           <button className="top-tab active">Security</button>
-          <button className="top-tab">Enterprise Search</button>
         </nav>
-        <input className="elastic-global-search" placeholder="Search…" />
+        <input className="elastic-global-search" placeholder="Find apps, content, and more." />
         <div className="elastic-top-actions">
           <button className="top-icon" aria-label="help">
-            ?
+            ○
           </button>
           <button className="top-icon" aria-label="apps">
-            +
+            ◌
           </button>
           <button className="top-user">A</button>
         </div>
       </header>
       <div className="elastic-subbar">
-        <div className="elastic-breadcrumbs">Security / {activeLabel}</div>
+        <div className="elastic-subbar-left">
+          <button className="subbar-menu" aria-label="menu">
+            ☰
+          </button>
+          <span className="subbar-chip subbar-chip-primary">Security</span>
+          <span className="subbar-chip">All insights</span>
+        </div>
         <div className="elastic-sub-actions">
-          <button className="secondary">Last 24 hours</button>
-          <button className="secondary">Refresh</button>
+          <button className="subbar-link">Add integrations</button>
+          <button className="subbar-link">AI Assistant</button>
         </div>
       </div>
       <div className="elastic-body">
@@ -979,24 +986,36 @@ function AppShell(props: { children: ReactNode }) {
             <NavLink to="/dashboard" className={({ isActive }) => (isActive ? "side-link active" : "side-link")}>
               Dashboard
             </NavLink>
-            <NavLink to="/search" className={({ isActive }) => (isActive ? "side-link active" : "side-link")}>
-              Discover
-            </NavLink>
+            <span className="side-link static">Rules</span>
             <NavLink
               to="/alerts/alert-phase8-seed-001"
               className={({ isActive }) => (isActive ? "side-link active" : "side-link")}
             >
               Alerts
             </NavLink>
+            <NavLink to="/search" className={({ isActive }) => (isActive ? "side-link active" : "side-link")}>
+              Attack discovery
+            </NavLink>
+            <span className="side-link static">Findings</span>
             <NavLink
               to="/cases/case-phase8-seed-001"
               className={({ isActive }) => (isActive ? "side-link active" : "side-link")}
             >
               Cases
             </NavLink>
+            <span className="side-link static">Timelines</span>
+            <span className="side-link static">Intelligence</span>
+            <span className="side-link static">Explore</span>
           </nav>
+          <div className="elastic-side-footer">
+            <span className="side-link static">Get started</span>
+            <span className="side-link static">Manage</span>
+          </div>
         </aside>
-        <main className="elastic-main">{props.children}</main>
+        <main className="elastic-main">
+          <div className="elastic-page-crumb">Security / {activeLabel}</div>
+          {props.children}
+        </main>
       </div>
     </div>
   );
